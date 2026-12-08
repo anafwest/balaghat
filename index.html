@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام البلاغات — أمانة منطقة الرياض</title>
+<style>
+:root { --green:#0b6e4f; --green2:#0d8460; --ink:#251f21; --ink2:#585254; --line:#eae9ea; --sand:#f4f2ef; --red:#d32f2f; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--sand); color: var(--ink); min-height: 100vh; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 16px; }
+.brand { background: var(--green); color: #fff; border-radius: 14px; padding: 16px 20px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(11,110,79,.25); }
+.brand b { font-size: 19px; }
+.brand span { font-size: 13px; opacity: .85; }
+.head { margin: 20px 0 6px; }
+.head h1 { font-size: 26px; }
+.head .who { color: var(--green); font-size: 13px; font-weight: 600; margin-top: 4px; }
+.head p { color: var(--ink2); font-size: 14px; margin-top: 8px; line-height: 1.7; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; border-bottom: 1px solid var(--line); margin: 14px 0 18px; background: var(--sand); position: sticky; top: 0; padding: 6px 0; z-index: 5; }
+nav.tabs button { background: none; border: 0; font: inherit; font-size: 15px; color: var(--ink2); padding: 10px 2px; cursor: pointer; }
+nav.tabs button.on { color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--green); }
+nav.tabs .exit { margin-inline-start: auto; color: var(--ink2); }
+.card { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.card h2 { font-size: 18px; margin-bottom: 4px; }
+.card .lbl { color: var(--ink2); font-size: 12px; margin-bottom: 10px; }
+.caption { color: var(--ink2); font-size: 12px; margin: 8px 0; line-height: 1.6; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #eee; color: var(--ink2); }
+.pill-new { background:#e9f2f0; color:#3d6e60; } .pill-progress { background:#fdf3e3; color:#8a5a12; }
+.pill-waiting { background:#f3eefc; color:#5d4a8a; } .pill-done { background:#e9f2f0; color:#3d6e60; }
+.pill-closed { background:#eee; color:#9a9697; }
+.btn { display: inline-block; border: 0; border-radius: 8px; font: inherit; font-weight: 700; font-size: 15px; padding: 12px 22px; cursor: pointer; background: var(--green); color: #fff; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.sec { background: #e7e2da; color: var(--ink); }
+.btn.ghost { background: none; color: var(--green); padding: 8px 12px; }
+.btn.small { padding: 8px 14px; font-size: 13px; }
+input[type=text], textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; padding: 12px 14px; background: #fff; }
+textarea { min-height: 90px; resize: vertical; }
+.field { margin-bottom: 14px; }
+.field > label { display: block; font-size: 13px; color: var(--ink2); margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; font: inherit; font-size: 14px; padding: 8px 16px; cursor: pointer; color: var(--ink2); }
+.chips button.on { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+@media (min-width:640px){ .stats { grid-template-columns: repeat(4,1fr); } }
+.stat { background: var(--sand); border-radius: 12px; padding: 14px 16px; }
+.stat b { font-size: 26px; color: var(--green); display: block; }
+.stat.hot b { color: var(--red); }
+.stat span { color: var(--ink2); font-size: 12px; }
+.barline { display: grid; grid-template-columns: 110px 1fr 30px; align-items: center; gap: 10px; margin: 8px 0; }
+.barline .bl { color: var(--ink2); font-size: 13px; }
+.bartrack { background: var(--sand); border-radius: 999px; height: 10px; overflow: hidden; }
+.barfill { display: block; height: 100%; background: var(--green); border-radius: 999px; transition: width .3s; }
+.barline .bv { font-size: 13px; font-weight: 700; }
+.rlist { display: grid; gap: 10px; margin-top: 12px; }
+.rrow { text-align: start; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font: inherit; cursor: pointer; }
+.rrow:hover { border-color: var(--green); }
+.rrow .rh { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rrow .rid { color: var(--ink2); font-size: 12px; }
+.rrow .rt { font-weight: 700; margin-top: 4px; }
+.rrow .rm { color: var(--ink2); font-size: 12px; margin-top: 2px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 10px 0; font-size: 14px; }
+.kv > span { color: var(--ink2); }
+.tl { border-inline-start: 2px solid var(--line); margin: 16px 0; padding-inline-start: 16px; display: grid; gap: 14px; }
+.tl .eh { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.tl .et { color: var(--ink2); font-size: 12px; }
+.tl .eb { color: var(--ink2); font-size: 13px; margin-top: 2px; }
+.tl .en { color: var(--ink); margin-top: 4px; }
+.users { display: grid; gap: 10px; }
+.ucard { text-align: start; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font: inherit; cursor: pointer; }
+.ucard:disabled { opacity: .5; cursor: default; }
+.ucard b { display: block; }
+.ucard .um { color: var(--ink2); font-size: 12px; }
+.urow { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.urow .um { color: var(--ink2); font-size: 12px; }
+.note { background: #eef6f2; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; }
+.warn { background: #fdf3e3; border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+.map { width: 100%; height: auto; background: #f7f4f0; border-radius: 16px; display: block; }
+.dist { cursor: pointer; }
+.dist rect { fill: #e7e2da; stroke: #fff; stroke-width: .6; transition: fill .15s; }
+.dist:hover rect { fill: #d8d1c6; }
+.dist.on rect { fill: #bfe0d3; }
+.dist text { font-size: 5px; fill: var(--ink); text-anchor: middle; font-weight: 700; }
+.pin { fill: var(--green); stroke: #fff; stroke-width: .7; }
+.pcount { font-size: 4.5px; fill: #fff; text-anchor: middle; font-weight: 700; }
+.foot { color: var(--ink2); font-size: 12px; text-align: center; margin: 24px 0 12px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const ROLE_LABEL = { admin:'مدير النظام', supervisor:'مشرف', clerk:'موظف إدخال' };
+const STATUS_LABEL = { new:'جديد', progress:'قيد المعالجة', waiting:'بانتظار الرد', done:'مكتمل', closed:'مغلق' };
+const STATUS_ORDER = ['new','progress','waiting','done','closed'];
+const NEXT_STATUS = { new:'progress', progress:'waiting', waiting:'done', done:'closed' };
+const CATEGORIES = ['حفر وأضرار طرق','إنارة','نفايات ونظافة','باعة جائلون','تشوه بصري','أخرى'];
+const DISTRICTS = ['العوالي','العرقية','ظهرة لبن','الدريهمية','الشميسي'];
+const DISTRICT_POS = { 'العوالي':{x:34,y:26}, 'العرقية':{x:16,y:14}, 'ظهرة لبن':{x:52,y:40}, 'الدريهمية':{x:78,y:20}, 'الشميسي':{x:80,y:52} };
+const SEED_USERS = [
+  { id:'u1', name:'عبدالله نافع', username:'a.nafi', role:'admin', active:true },
+  { id:'u2', name:'سارة العتيبي', username:'s.alotaibi', role:'supervisor', active:true },
+  { id:'u3', name:'محمد القحطاني', username:'m.qahtani', role:'clerk', active:true },
+  { id:'u4', name:'نورة الشمري', username:'n.alshammari', role:'clerk', active:false },
+];
+const D = (day, time) => `2026-12-0${day}T${time}:00`;
+const SEED_REPORTS = [
+  { id:'2026-0041', title:'حفرة في شارع الأمير محمد بن سلمان', category:'حفر وأضرار طرق', district:'العوالي', description:'حفرة عميقة قرب مدخل الحي تسبب أضرارًا للمركبات.', priority:'عالية', status:'new', createdBy:'محمد القحطاني', createdAt:D(8,'08:20'), history:[{ at:D(8,'08:20'), by:'محمد القحطاني', kind:'create' }] },
+  { id:'2026-0040', title:'إنارة معطلة في شارع الملك خالد', category:'إنارة', district:'العرقية', description:'ثلاثة أعمدة إنارة لا تعمل منذ أسبوع.', priority:'متوسطة', status:'progress', createdBy:'نورة الشمري', createdAt:D(7,'11:05'), history:[{ at:D(7,'11:05'), by:'نورة الشمري', kind:'create' }, { at:D(7,'13:40'), by:'سارة العتيبي', kind:'status', from:'new', to:'progress', note:'تم تحويل البلاغ لفريق الصيانة.' }] },
+  { id:'2026-0039', title:'تراكم نفايات خلف السوق التجاري', category:'نفايات ونظافة', district:'ظهرة لبن', description:'حاويات ممتلئة ومخلفات على الأرض منذ ثلاثة أيام.', priority:'عالية', status:'waiting', createdBy:'محمد القحطاني', createdAt:D(6,'09:15'), history:[{ at:D(6,'09:15'), by:'محمد القحطاني', kind:'create' }, { at:D(6,'10:30'), by:'سارة العتيبي', kind:'status', from:'new', to:'progress' }, { at:D(7,'08:10'), by:'سارة العتيبي', kind:'status', from:'progress', to:'waiting', note:'بانتظار رد شركة النظافة المشغلة.' }] },
+  { id:'2026-0038', title:'بائع متجول أمام المدرسة الابتدائية', category:'باعة جائلون', district:'الدريهمية', description:'بسطة تعيق حركة أولياء الأمور وقت الانصراف.', priority:'منخفضة', status:'done', createdBy:'نورة الشمري', createdAt:D(5,'12:45'), history:[{ at:D(5,'12:45'), by:'نورة الشمري', kind:'create' }, { at:D(5,'14:00'), by:'سارة العتيبي', kind:'status', from:'new', to:'progress' }, { at:D(6,'09:50'), by:'سارة العتيبي', kind:'status', from:'progress', to:'done', note:'تمت المعالجة ميدانيًا وإخلاء الموقع.' }] },
+  { id:'2026-0037', title:'كتابات مشوهة على جدار حديقة الحي', category:'تشوه بصري', district:'الشميسي', description:'كتابات بالرش على الجدار الخارجي للحديقة.', priority:'منخفضة', status:'closed', createdBy:'محمد القحطاني', createdAt:D(3,'16:20'), history:[{ at:D(3,'16:20'), by:'محمد القحطاني', kind:'create' }, { at:D(4,'09:00'), by:'سارة العتيبي', kind:'status', from:'new', to:'progress' }, { at:D(4,'15:30'), by:'سارة العتيبي', kind:'status', from:'progress', to:'done' }, { at:D(5,'10:10'), by:'عبدالله نافع', kind:'status', from:'done', to:'closed', note:'تمت المراجعة والإغلاق.' }] },
+];
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function persist() { try { localStorage.setItem('balaghat.users.v1', JSON.stringify(users)); localStorage.setItem('balaghat.reports.v1', JSON.stringify(reports)); } catch (e) {} }
+let users = load('balaghat.users.v1', SEED_USERS);
+let reports = load('balaghat.reports.v1', SEED_REPORTS);
+let me = null, tab = 'dash', openId = null, filter = 'all', query = '', mapDistrict = null, savedId = null;
+let fDesc = '', fCat = CATEGORIES[0], fDist = DISTRICTS[0], fPri = 'متوسطة', dNote = '', uName = '', uUser = '', uRole = 'clerk';
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function fmtDate(iso) { const d = new Date(iso); const p = n => String(n).padStart(2,'0'); return `${d.getDate()} ${MONTHS[d.getMonth()]}، ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function nowIso() { const d = new Date(); const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function pill(s) { return `<span class="pill pill-${s}">${STATUS_LABEL[s]}</span>`; }
+function nextId() { const m = reports.reduce((a, r) => Math.max(a, parseInt(r.id.split('-')[1], 10) || 0), 0); return `2026-${String(m + 1).padStart(4, '0')}`; }
+function vLogin() {
+  return `<div class="card"><div class="lbl">تسجيل الدخول</div><h2>اختر حسابًا تجريبيًا</h2>
+  <p class="caption">نسخة المعاينة ما فيها كلمات مرور. كل حساب يدخلك بصلاحيات دوره عشان تجرب الفرق بين الأدوار.</p>
+  <div class="users">${users.map(u => `<button class="ucard" ${u.active ? '' : 'disabled'} onclick="enterUser('${u.id}')"><b>${esc(u.name)}</b><span class="um">${esc(u.username)}@ · ${ROLE_LABEL[u.role]}${u.active ? '' : ' · موقوف'}</span></button>`).join('')}</div></div>`;
+}
+function bar(label, value, max, cls) {
+  return `<div class="barline"><span class="bl">${label}</span><span class="bartrack"><span class="barfill ${cls || ''}" style="width:${max ? Math.max(4, value / max * 100) : 0}%"></span></span><b class="bv">${value}</b></div>`;
+}
+function vDash() {
+  const open = reports.filter(r => r.status !== 'closed').length;
+  const done = reports.filter(r => r.status === 'done' || r.status === 'closed').length;
+  const high = reports.filter(r => r.priority === 'عالية' && r.status !== 'closed').length;
+  const byS = STATUS_ORDER.map(s => [STATUS_LABEL[s], reports.filter(r => r.status === s).length]);
+  const byC = CATEGORIES.map(c => [c, reports.filter(r => r.category === c).length]).filter(x => x[1] > 0);
+  const byD = DISTRICTS.map(d => [d, reports.filter(r => r.district === d).length]);
+  const latest = reports.flatMap(r => r.history.map(h => ({ ...h, rid: r.id, rtitle: r.title }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5);
+  const ev = h => h.kind === 'create' ? `أدخل بلاغ <bdi>${h.rid}</bdi>: ${esc(h.rtitle)}` : h.kind === 'status' ? `غيّر حالة <bdi>${h.rid}</bdi> من ${STATUS_LABEL[h.from]} إلى ${STATUS_LABEL[h.to]}` : `أضاف متابعة على <bdi>${h.rid}</bdi>`;
+  return `<div class="card"><div class="lbl">لوحة المؤشرات</div><h2>نظرة لحظية على البلاغات</h2>
+  <div class="stats" style="margin-top:12px">
+    <div class="stat"><b>${reports.length}</b><span>إجمالي البلاغات</span></div>
+    <div class="stat"><b>${open}</b><span>بلاغ مفتوح</span></div>
+    <div class="stat"><b>${done}</b><span>مكتمل ومغلق</span></div>
+    <div class="stat hot"><b>${high}</b><span>أولوية عالية مفتوحة</span></div>
+  </div><p class="caption">تتحدث الأرقام والرسوم لحظيًا مع كل بلاغ جديد أو تغيير حالة.</p></div>
+  <div class="card"><h2>حسب الحالة</h2>${byS.map(x => bar(x[0], x[1], Math.max(...byS.map(y => y[1]), 1))).join('')}</div>
+  <div class="card"><h2>حسب التصنيف</h2>${byC.map(x => bar(x[0], x[1], Math.max(...byC.map(y => y[1]), 1))).join('')}</div>
+  <div class="card"><h2>حسب الحي</h2>${byD.map(x => bar(x[0], x[1], Math.max(...byD.map(y => y[1]), 1))).join('')}</div>
+  <div class="card"><h2>أحدث الحركات</h2><div class="tl">${latest.map(h => `<div><div class="eh"><b>${esc(h.by)}</b><span class="et">${fmtDate(h.at)}</span></div><div class="eb">${ev(h)}</div></div>`).join('')}</div></div>`;
+}
+function vMap() {
+  const svg = DISTRICTS.map(d => {
+    const p = DISTRICT_POS[d];
+    const c = reports.filter(r => r.district === d && r.status !== 'closed').length;
+    return `<g class="dist ${mapDistrict === d ? 'on' : ''}" onclick="pickDistrict('${d}')">
+      <rect x="${p.x - 14}" y="${p.y - 7}" width="28" height="15" rx="4"></rect>
+      <text x="${p.x}" y="${p.y + 1.5}">${d}</text>
+      ${c > 0 ? `<circle class="pin" cx="${p.x + 10}" cy="${p.y - 7}" r="4"></circle><text class="pcount" x="${p.x + 10}" y="${p.y - 5.7}">${c}</text>` : ''}</g>`;
+  }).join('');
+  const list = mapDistrict ? reports.filter(r => r.district === mapDistrict) : [];
+  return `<div class="card"><div class="lbl">خريطة البلاغات</div><h2>مواقع البلاغات على الأحياء</h2>
+  <svg class="map" viewBox="0 0 100 64">${svg}</svg>
+  <p class="caption">خريطة توضيحية للمعاينة. اضغط على الحي لعرض بلاغاته، والأرقام تتحدث لحظيًا مع كل إدخال أو تغيير حالة.</p>
+  ${mapDistrict ? `<div class="rlist">${list.length === 0 ? `<p class="caption">لا توجد بلاغات في ${mapDistrict}.</p>` : list.map(rRow).join('')}</div>` : ''}</div>`;
+}
+function rRow(r) {
+  return `<button class="rrow" onclick="openReport('${r.id}')"><div class="rh"><span class="rid">${r.id}</span>${pill(r.status)}</div><div class="rt">${esc(r.title)}</div><div class="rm">${esc(r.category)} · ${esc(r.district)} · ${fmtDate(r.createdAt)}</div></button>`;
+}
+function vReports() {
+  const q = query.trim();
+  const vis = reports.filter(r => (filter === 'all' || r.status === filter) && (!q || r.title.includes(q) || r.id.includes(q) || r.district.includes(q) || r.category.includes(q) || r.description.includes(q)));
+  return `<div class="card"><div class="lbl">متابعة البلاغات</div><h2>${vis.length} من ${reports.length} بلاغ</h2>
+  <div class="field"><label>بحث فوري (عنوان، رقم، حي، تصنيف)</label><input type="text" id="q" value="${esc(query)}" oninput="query=this.value;render()" placeholder="اكتب وش تدور عليه..."></div>
+  <div class="chips">${['all', ...STATUS_ORDER].map(s => `<button class="${filter === s ? 'on' : ''}" onclick="setFilter('${s}')">${s === 'all' ? 'الكل' : STATUS_LABEL[s]}</button>`).join('')}</div>
+  ${vis.length === 0 ? '<p class="caption">لا توجد بلاغات مطابقة.</p>' : `<div class="rlist">${vis.map(rRow).join('')}</div>`}</div>`;
+}
+function vDetail(r) {
+  const can = me.role !== 'clerk' && r.status !== 'closed';
+  const nx = NEXT_STATUS[r.status];
+  const ev = h => h.kind === 'create' ? 'أدخل البلاغ' : h.kind === 'status' ? `غيّر الحالة من ${pill(h.from)} إلى ${pill(h.to)}` : 'أضاف متابعة';
+  return `<div class="card"><div class="lbl">بلاغ <bdi>${r.id}</bdi></div><h2>${esc(r.title)}</h2>
+  <div class="kv"><span>الحالة</span><b>${pill(r.status)}</b><span>التصنيف</span><b>${esc(r.category)}</b><span>الحي</span><b>${esc(r.district)}</b><span>الأولوية</span><b>${esc(r.priority)}</b><span>أدخله</span><b>${esc(r.createdBy)} · ${fmtDate(r.createdAt)}</b></div>
+  <p style="margin:8px 0 16px">${esc(r.description)}</p>
+  ${can && nx ? `<button class="btn" onclick="advance('${r.id}')">تحويل إلى «${STATUS_LABEL[nx]}»</button>` : ''}
+  ${can && r.status === 'done' ? `<button class="btn ghost" onclick="reopenR('${r.id}')">إعادة فتح البلاغ</button>` : ''}
+  <div class="field" style="margin-top:16px"><label>إضافة متابعة</label><input type="text" id="dnote" placeholder="اكتب الملاحظة..."></div>
+  <button class="btn sec small" onclick="addNote('${r.id}')">إضافة للسجل</button>
+  <div class="tl">${[...r.history].reverse().map(h => `<div><div class="eh"><b>${esc(h.by)}</b><span class="et">${fmtDate(h.at)}</span></div><div class="eb">${ev(h)}${h.note ? `<div class="en">${esc(h.note)}</div>` : ''}</div></div>`).join('')}</div>
+  <button class="btn ghost" onclick="backList()">العودة لقائمة البلاغات</button></div>`;
+}
+function vNew() {
+  return `<div class="card"><div class="lbl">إدخال بلاغ</div><h2>بلاغ جديد في أقل من دقيقة</h2>
+  ${savedId ? `<p class="note">انحفظ البلاغ <bdi>${savedId}</bdi> وحالته «جديد». ظهر مباشرة في المتابعة والخريطة ولوحة المؤشرات.</p>` : ''}
+  <div class="field"><label>التصنيف</label><div class="chips">${CATEGORIES.map(c => `<button class="${fCat === c ? 'on' : ''}" onclick="fCat='${c}';render()">${c}</button>`).join('')}</div></div>
+  <div class="field"><label>الحي</label><div class="chips">${DISTRICTS.map(d => `<button class="${fDist === d ? 'on' : ''}" onclick="fDist='${d}';render()">${d}</button>`).join('')}</div></div>
+  <div class="field"><label>الأولوية</label><div class="chips">${['عالية', 'متوسطة', 'منخفضة'].map(p => `<button class="${fPri === p ? 'on' : ''}" onclick="fPri='${p}';render()">${p}</button>`).join('')}</div></div>
+  <div class="field"><label>وصف البلاغ</label><textarea id="fdesc" oninput="fDesc=this.value;document.getElementById('saveBtn').disabled=this.value.trim().length<3" placeholder="مثال: حفرة قرب مدخل الحي...">${esc(fDesc)}</textarea></div>
+  <button class="btn" id="saveBtn" ${fDesc.trim().length < 3 ? 'disabled' : ''} onclick="submitReport()">حفظ البلاغ</button>
+  <p class="caption">يكفي تكتب وصف البلاغ، والباقي جاهز بضغطة وحدة.</p></div>`;
+}
+function vUsers() {
+  if (me.role !== 'admin') return `<div class="card"><h2>إدارة المستخدمين</h2><p class="warn">إدارة المستخدمين متاحة لدور «مدير النظام» فقط. سجل خروجك وجرب الدخول بالحساب الإداري.</p></div>`;
+  return `<div class="card"><div class="lbl">المستخدمون</div><h2>${users.length} مستخدمين</h2>
+  <div class="users">${users.map(u => `<div class="urow"><div><b>${esc(u.name)}${u.id === me.id ? ' <span class="um">(أنت)</span>' : ''}</b><div class="um">${esc(u.username)}@ · ${ROLE_LABEL[u.role]}</div></div>
+  ${u.id !== me.id ? `<button class="btn ghost small" onclick="toggleUser('${u.id}')">${u.active ? 'إيقاف' : 'تفعيل'}</button>` : '<span class="pill pill-done">نشط</span>'}</div>`).join('')}</div>
+  <div class="field" style="margin-top:16px"><label>اسم المستخدم الجديد</label><input type="text" id="uname"></div>
+  <div class="field"><label>اسم الدخول (بالإنجليزية)</label><input type="text" id="uuser" dir="ltr"></div>
+  <div class="field"><label>الدور</label><div class="chips">${['admin', 'supervisor', 'clerk'].map(r => `<button class="${uRole === r ? 'on' : ''}" onclick="uRole='${r}';render()">${ROLE_LABEL[r]}</button>`).join('')}</div></div>
+  <button class="btn" onclick="addUser()">إضافة المستخدم</button></div>`;
+}
+function enterUser(id) { me = users.find(u => u.id === id) || null; tab = 'dash'; render(); }
+function exitUser() { me = null; render(); }
+function goTab(t) { tab = t; openId = null; savedId = null; render(); }
+function setFilter(f) { filter = f; render(); }
+function openReport(id) { openId = id; tab = 'reports'; render(); }
+function backList() { openId = null; render(); }
+function pickDistrict(d) { mapDistrict = mapDistrict === d ? null : d; render(); }
+function advance(id) {
+  const note = (document.getElementById('dnote') || {}).value || '';
+  reports = reports.map(r => { if (r.id !== id) return r; const to = NEXT_STATUS[r.status]; return { ...r, status: to, history: [...r.history, { at: nowIso(), by: me.name, kind: 'status', from: r.status, to, note: note.trim() || undefined }] }; });
+  persist(); render();
+}
+function reopenR(id) {
+  reports = reports.map(r => r.id === id ? { ...r, status: 'progress', history: [...r.history, { at: nowIso(), by: me.name, kind: 'status', from: r.status, to: 'progress', note: 'أعيد فتح البلاغ.' }] } : r);
+  persist(); render();
+}
+function addNote(id) {
+  const el = document.getElementById('dnote'); const note = (el.value || '').trim(); if (!note) return;
+  reports = reports.map(r => r.id === id ? { ...r, history: [...r.history, { at: nowIso(), by: me.name, kind: 'note', note }] } : r);
+  persist(); render();
+}
+function submitReport() {
+  if (fDesc.trim().length < 3) return;
+  const id = nextId(); const at = nowIso();
+  reports = [{ id, title: `${fCat} في ${fDist}`, category: fCat, district: fDist, description: fDesc.trim(), priority: fPri, status: 'new', createdBy: me.name, createdAt: at, history: [{ at, by: me.name, kind: 'create' }] }, ...reports];
+  fDesc = ''; savedId = id; persist(); render();
+}
+function toggleUser(id) { users = users.map(u => u.id === id ? { ...u, active: !u.active } : u); persist(); render(); }
+function addUser() {
+  const n = (document.getElementById('uname').value || '').trim();
+  const u = (document.getElementById('uuser').value || '').trim();
+  if (n.length < 2 || u.length < 2 || users.some(x => x.username === u)) return;
+  users = [...users, { id: 'u' + (users.length + 1), name: n, username: u, role: uRole, active: true }];
+  persist(); render();
+}
+function render() {
+  const open = reports.filter(r => r.status !== 'closed').length;
+  const tabs = [['dash', 'لوحة المؤشرات'], ['map', 'الخريطة'], ['reports', `البلاغات (${open})`], ['new', 'بلاغ جديد'], ['users', 'المستخدمون']];
+  let body;
+  if (!me) body = vLogin();
+  else if (tab === 'reports' && openId) { const r = reports.find(x => x.id === openId); body = r ? vDetail(r) : vReports(); }
+  else body = tab === 'dash' ? vDash() : tab === 'map' ? vMap() : tab === 'reports' ? vReports() : tab === 'new' ? vNew() : vUsers();
+  document.getElementById('app').innerHTML = `
+  <div class="brand"><b>أمانة منطقة الرياض</b><span>قطاع الغرب · إدارة البلاغات</span></div>
+  <div class="head"><h1>نظام البلاغات</h1>${me ? `<div class="who">${esc(me.name)} · ${ROLE_LABEL[me.role]}</div>` : '<div class="who">نسخة معاينة تجريبية</div>'}
+  <p>إدخال البلاغات ومتابعتها وتغيير حالاتها على خريطة الأحياء، مع لوحة مؤشرات تتحدث لحظيًا. نسخة معاينة ببيانات تجريبية.</p></div>
+  ${me ? `<nav class="tabs">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="goTab('${t[0]}')">${t[1]}</button>`).join('')}<button class="exit" onclick="exitUser()">تبديل المستخدم</button></nav>` : ''}
+  ${body}
+  <p class="foot">نسخة معاينة ببيانات تجريبية فقط. التغييرات تنحفظ على هذا الجهاز، وما ينرسل منها شيء لأي نظام.</p>`;
+  if (me && tab === 'reports' && !openId) { const q = document.getElementById('q'); if (q && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+}
+const h = location.hash.replace('#', '').split('/');
+if (h[0] && users.some(u => u.id === h[0] && u.active)) { me = users.find(u => u.id === h[0]); }
+if (h[1] && ['dash', 'map', 'reports', 'new', 'users'].includes(h[1])) tab = h[1];
+if (h[2]) openId = h[2];
+render();
+</script>
+</body>
+</html>
