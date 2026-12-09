@@ -114,7 +114,7 @@ function persist() { try { localStorage.setItem('balaghat.users.v1', JSON.string
 let users = load('balaghat.users.v1', SEED_USERS);
 let reports = load('balaghat.reports.v1', SEED_REPORTS);
 let me = null, tab = 'dash', openId = null, filter = 'all', query = '', mapDistrict = null, savedId = null;
-let fDesc = '', fCat = CATEGORIES[0], fDist = DISTRICTS[0], fPri = 'متوسطة', dNote = '', uName = '', uUser = '', uRole = 'clerk';
+let fDesc = '', fCat = CATEGORIES[0], fDist = DISTRICTS[0], fPri = 'متوسطة', dNote = '', uName = '', uUser = '', uRole = 'clerk', fRid = '', dupErr = null;
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function fmtDate(iso) { const d = new Date(iso); const p = n => String(n).padStart(2,'0'); return `${d.getDate()} ${MONTHS[d.getMonth()]}، ${p(d.getHours())}:${p(d.getMinutes())}`; }
 function nowIso() { const d = new Date(); const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`; }
@@ -177,15 +177,13 @@ function vReports() {
   ${vis.length === 0 ? '<p class="caption">لا توجد بلاغات مطابقة.</p>' : `<div class="rlist">${vis.map(rRow).join('')}</div>`}</div>`;
 }
 function vDetail(r) {
-  const can = me.role !== 'clerk' && r.status !== 'closed';
-  const nx = NEXT_STATUS[r.status];
+  const can = me.role !== 'clerk';
   const ev = h => h.kind === 'create' ? 'أدخل البلاغ' : h.kind === 'status' ? `غيّر الحالة من ${pill(h.from)} إلى ${pill(h.to)}` : 'أضاف متابعة';
   return `<div class="card"><div class="lbl">بلاغ <bdi>${r.id}</bdi></div><h2>${esc(r.title)}</h2>
   <div class="kv"><span>الحالة</span><b>${pill(r.status)}</b><span>التصنيف</span><b>${esc(r.category)}</b><span>الحي</span><b>${esc(r.district)}</b><span>الأولوية</span><b>${esc(r.priority)}</b><span>أدخله</span><b>${esc(r.createdBy)} · ${fmtDate(r.createdAt)}</b></div>
   <p style="margin:8px 0 16px">${esc(r.description)}</p>
-  ${can && nx ? `<button class="btn" onclick="advance('${r.id}')">تحويل إلى «${STATUS_LABEL[nx]}»</button>` : ''}
-  ${can && r.status === 'done' ? `<button class="btn ghost" onclick="reopenR('${r.id}')">إعادة فتح البلاغ</button>` : ''}
-  <div class="field" style="margin-top:16px"><label>إضافة متابعة</label><input type="text" id="dnote" placeholder="اكتب الملاحظة..."></div>
+  ${can ? `<div class="field" style="margin:14px 0 4px"><label>تعديل الحالة (تقدر تقدّمها أو ترجعها لأي حالة)</label><div class="chips">${STATUS_ORDER.map(s => `<button class="${r.status === s ? 'on' : ''}" onclick="setStatus('${r.id}','${s}')">${STATUS_LABEL[s]}</button>`).join('')}</div></div>` : ''}
+  <div class="field" style="margin-top:16px"><label>إضافة متابعة أو ملاحظة مع تغيير الحالة</label><input type="text" id="dnote" placeholder="اكتب الملاحظة..."></div>
   <button class="btn sec small" onclick="addNote('${r.id}')">إضافة للسجل</button>
   <div class="tl">${[...r.history].reverse().map(h => `<div><div class="eh"><b>${esc(h.by)}</b><span class="et">${fmtDate(h.at)}</span></div><div class="eb">${ev(h)}${h.note ? `<div class="en">${esc(h.note)}</div>` : ''}</div></div>`).join('')}</div>
   <button class="btn ghost" onclick="backList()">العودة لقائمة البلاغات</button></div>`;
@@ -196,7 +194,9 @@ function vNew() {
   <div class="field"><label>التصنيف</label><div class="chips">${CATEGORIES.map(c => `<button class="${fCat === c ? 'on' : ''}" onclick="fCat='${c}';render()">${c}</button>`).join('')}</div></div>
   <div class="field"><label>الحي</label><div class="chips">${DISTRICTS.map(d => `<button class="${fDist === d ? 'on' : ''}" onclick="fDist='${d}';render()">${d}</button>`).join('')}</div></div>
   <div class="field"><label>الأولوية</label><div class="chips">${['عالية', 'متوسطة', 'منخفضة'].map(p => `<button class="${fPri === p ? 'on' : ''}" onclick="fPri='${p}';render()">${p}</button>`).join('')}</div></div>
+  <div class="field"><label>رقم البلاغ</label><input type="text" id="frid" dir="ltr" value="${esc(fRid)}" oninput="fRid=this.value" placeholder="${nextId()}"><p class="caption">اكتب الرقم الرسمي للبلاغ أو خله فاضي ويتولد تلقائيًا. النظام ما يسمح بتكرار رقم البلاغ.</p></div>
   <div class="field"><label>وصف البلاغ</label><textarea id="fdesc" oninput="fDesc=this.value;document.getElementById('saveBtn').disabled=this.value.trim().length<3" placeholder="مثال: حفرة قرب مدخل الحي...">${esc(fDesc)}</textarea></div>
+  ${dupErr ? `<p class="warn">رقم البلاغ <bdi>${esc(dupErr)}</bdi> مسجل مسبقًا، والنظام ما يسمح بتكراره. غيّر الرقم أو خله فاضي ويتولد تلقائيًا.</p>` : ''}
   <button class="btn" id="saveBtn" ${fDesc.trim().length < 3 ? 'disabled' : ''} onclick="submitReport()">حفظ البلاغ</button>
   <p class="caption">يكفي تكتب وصف البلاغ، والباقي جاهز بضغطة وحدة.</p></div>`;
 }
@@ -217,13 +217,9 @@ function setFilter(f) { filter = f; render(); }
 function openReport(id) { openId = id; tab = 'reports'; render(); }
 function backList() { openId = null; render(); }
 function pickDistrict(d) { mapDistrict = mapDistrict === d ? null : d; render(); }
-function advance(id) {
-  const note = (document.getElementById('dnote') || {}).value || '';
-  reports = reports.map(r => { if (r.id !== id) return r; const to = NEXT_STATUS[r.status]; return { ...r, status: to, history: [...r.history, { at: nowIso(), by: me.name, kind: 'status', from: r.status, to, note: note.trim() || undefined }] }; });
-  persist(); render();
-}
-function reopenR(id) {
-  reports = reports.map(r => r.id === id ? { ...r, status: 'progress', history: [...r.history, { at: nowIso(), by: me.name, kind: 'status', from: r.status, to: 'progress', note: 'أعيد فتح البلاغ.' }] } : r);
+function setStatus(id, to) {
+  const note = ((document.getElementById('dnote') || {}).value || '').trim();
+  reports = reports.map(r => (r.id !== id || r.status === to) ? r : { ...r, status: to, history: [...r.history, { at: nowIso(), by: me.name, kind: 'status', from: r.status, to, note: note || undefined }] });
   persist(); render();
 }
 function addNote(id) {
@@ -231,11 +227,15 @@ function addNote(id) {
   reports = reports.map(r => r.id === id ? { ...r, history: [...r.history, { at: nowIso(), by: me.name, kind: 'note', note }] } : r);
   persist(); render();
 }
+function normId(s) { return String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g, '').toUpperCase(); }
 function submitReport() {
   if (fDesc.trim().length < 3) return;
-  const id = nextId(); const at = nowIso();
+  const id = normId(fRid.trim()) || nextId();
+  if (reports.some(r => normId(r.id) === id)) { dupErr = id; render(); return; }
+  dupErr = null;
+  const at = nowIso();
   reports = [{ id, title: `${fCat} في ${fDist}`, category: fCat, district: fDist, description: fDesc.trim(), priority: fPri, status: 'new', createdBy: me.name, createdAt: at, history: [{ at, by: me.name, kind: 'create' }] }, ...reports];
-  fDesc = ''; savedId = id; persist(); render();
+  fDesc = ''; fRid = ''; savedId = id; persist(); render();
 }
 function toggleUser(id) { users = users.map(u => u.id === id ? { ...u, active: !u.active } : u); persist(); render(); }
 function addUser() {
@@ -255,7 +255,7 @@ function render() {
   document.getElementById('app').innerHTML = `
   <div class="brand"><b>أمانة منطقة الرياض</b><span>قطاع الغرب · إدارة البلاغات</span></div>
   <div class="head"><h1>نظام البلاغات</h1>${me ? `<div class="who">${esc(me.name)} · ${ROLE_LABEL[me.role]}</div>` : '<div class="who">نسخة معاينة تجريبية</div>'}
-  <p>إدخال البلاغات ومتابعتها وتغيير حالاتها على خريطة الأحياء، مع لوحة مؤشرات تتحدث لحظيًا. نسخة معاينة ببيانات تجريبية.</p></div>
+  <p>إدخال البلاغات برقم ما يتكرر، وتعديل حالاتها ومتابعتها على خريطة الأحياء، مع لوحة مؤشرات تتحدث لحظيًا. نسخة معاينة ببيانات تجريبية.</p></div>
   ${me ? `<nav class="tabs">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="goTab('${t[0]}')">${t[1]}</button>`).join('')}<button class="exit" onclick="exitUser()">تبديل المستخدم</button></nav>` : ''}
   ${body}
   <p class="foot">نسخة معاينة ببيانات تجريبية فقط. التغييرات تنحفظ على هذا الجهاز، وما ينرسل منها شيء لأي نظام.</p>`;
