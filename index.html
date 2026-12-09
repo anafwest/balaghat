@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b6e4f">
 <title>نظام البلاغات — أمانة منطقة الرياض</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root { --green:#0b6e4f; --green2:#0d8460; --ink:#251f21; --ink2:#585254; --line:#eae9ea; --sand:#f4f2ef; --red:#d32f2f; }
 * { box-sizing: border-box; margin: 0; }
@@ -115,6 +117,13 @@ img, svg { max-width: 100%; }
   .wrap { max-width: 1280px; }
   .rlist { grid-template-columns: repeat(3, 1fr); }
 }
+#lmap { width: 100%; height: 440px; border-radius: 16px; z-index: 0; direction: ltr; }
+@media (max-width:480px){ #lmap { height: 360px; } }
+@media (min-width:900px){ #lmap { height: 560px; } }
+.lpin { background: var(--green); color: #fff; border: 3px solid #fff; border-radius: 999px; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.lpin.sel { background: var(--red); }
+.lpin.zero { background: #8a8587; }
+.ltip { font: 700 12px/1 -apple-system, Tahoma, sans-serif; }
 </style>
 </head>
 <body>
@@ -126,6 +135,7 @@ const STATUS_ORDER = ['new','progress','waiting','done','closed'];
 const NEXT_STATUS = { new:'progress', progress:'waiting', waiting:'done', done:'closed' };
 const CATEGORIES = ['حفر وأضرار طرق','إنارة','نفايات ونظافة','باعة جائلون','تشوه بصري','أخرى'];
 const DISTRICTS = ['العوالي','العرقية','ظهرة لبن','الدريهمية','الشميسي'];
+const DISTRICT_LL = { 'العوالي':[24.5519,46.6293], 'العرقية':[24.6000,46.6000], 'ظهرة لبن':[24.6532,46.5817], 'الدريهمية':[24.5970,46.6180], 'الشميسي':[24.6235,46.6957] };
 const DISTRICT_POS = { 'العوالي':{x:34,y:26}, 'العرقية':{x:16,y:14}, 'ظهرة لبن':{x:52,y:40}, 'الدريهمية':{x:78,y:20}, 'الشميسي':{x:80,y:52} };
 const SEED_USERS = [
   { id:'u1', name:'عبدالله نافع', username:'a.nafi', role:'admin', active:true },
@@ -183,19 +193,30 @@ function vDash() {
   <div class="card"><h2>أحدث الحركات</h2><div class="tl">${latest.map(h => `<div><div class="eh"><b>${esc(h.by)}</b><span class="et">${fmtDate(h.at)}</span></div><div class="eb">${ev(h)}</div></div>`).join('')}</div></div>`;
 }
 function vMap() {
-  const svg = DISTRICTS.map(d => {
-    const p = DISTRICT_POS[d];
-    const c = reports.filter(r => r.district === d && r.status !== 'closed').length;
-    return `<g class="dist ${mapDistrict === d ? 'on' : ''}" onclick="pickDistrict('${d}')">
-      <rect x="${p.x - 14}" y="${p.y - 7}" width="28" height="15" rx="4"></rect>
-      <text x="${p.x}" y="${p.y + 1.5}">${d}</text>
-      ${c > 0 ? `<circle class="pin" cx="${p.x + 10}" cy="${p.y - 7}" r="4"></circle><text class="pcount" x="${p.x + 10}" y="${p.y - 5.7}">${c}</text>` : ''}</g>`;
-  }).join('');
   const list = mapDistrict ? reports.filter(r => r.district === mapDistrict) : [];
   return `<div class="card"><div class="lbl">خريطة البلاغات</div><h2>مواقع البلاغات على الأحياء</h2>
-  <svg class="map" viewBox="0 0 100 64">${svg}</svg>
-  <p class="caption">خريطة توضيحية للمعاينة. اضغط على الحي لعرض بلاغاته، والأرقام تتحدث لحظيًا مع كل إدخال أو تغيير حالة.</p>
+  <div id="lmap" role="application" aria-label="خريطة البلاغات"></div>
+  <p class="caption">خريطة تفاعلية حقيقية (OpenStreetMap): كبّر وحرّك الخريطة، واضغط على رقم الحي لعرض بلاغاته. مواقع الأحياء تقريبية في هذه النسخة التجريبية، والأرقام تتحدث مع كل إدخال أو تغيير حالة.</p>
   ${mapDistrict ? `<div class="rlist">${list.length === 0 ? `<p class="caption">لا توجد بلاغات في ${mapDistrict}.</p>` : list.map(rRow).join('')}</div>` : ''}</div>`;
+}
+let lmap = null, lview = null, ltouched = false;
+function initMap() {
+  if (lmap) { try { if (ltouched) lview = { c: lmap.getCenter(), z: lmap.getZoom() }; lmap.remove(); } catch (e) {} lmap = null; }
+  const el = document.getElementById('lmap');
+  if (!el) return;
+  if (!window.L) { el.innerHTML = '<p class="caption" style="padding:16px">تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت ثم حدّث الصفحة.</p>'; return; }
+  lmap = L.map(el, { scrollWheelZoom: true, zoomSnap: 0.25 }).setView(lview ? lview.c : [24.60, 46.63], lview ? lview.z : 11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(lmap);
+  DISTRICTS.forEach(d => {
+    const c = reports.filter(r => r.district === d && r.status !== 'closed').length;
+    const icon = L.divIcon({ className: '', html: `<div class="lpin ${mapDistrict === d ? 'sel' : ''} ${c ? '' : 'zero'}" style="width:38px;height:38px">${c}</div>`, iconSize: [38, 38], iconAnchor: [19, 19] });
+    L.marker(DISTRICT_LL[d], { icon, title: d, keyboard: true }).addTo(lmap)
+      .bindTooltip(d, { permanent: true, direction: 'bottom', offset: [0, 18], className: 'ltip' })
+      .on('click', () => { ltouched = true; pickDistrict(d); });
+  });
+  ['mousedown','touchstart','wheel','keydown'].forEach(ev => el.addEventListener(ev, () => { ltouched = true; }, { passive: true }));
+  const fit = () => { if (!lmap) return; lmap.invalidateSize(); if (lview) lmap.setView(lview.c, lview.z); else lmap.fitBounds(DISTRICTS.map(d => DISTRICT_LL[d]), { padding: [50, 50] }); };
+  fit(); setTimeout(fit, 150);
 }
 function rRow(r) {
   return `<button class="rrow" onclick="openReport('${r.id}')"><div class="rh"><span class="rid">${r.id}</span>${pill(r.status)}</div><div class="rt">${esc(r.title)}</div><div class="rm">${esc(r.category)} · ${esc(r.district)} · ${fmtDate(r.createdAt)}</div></button>`;
@@ -291,6 +312,7 @@ function render() {
   ${me ? `<nav class="tabs">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="goTab('${t[0]}')">${t[1]}</button>`).join('')}<button class="exit" onclick="exitUser()">تبديل المستخدم</button></nav>` : ''}
   ${body}
   <p class="foot">نسخة معاينة ببيانات تجريبية فقط. التغييرات تنحفظ على هذا الجهاز، وما ينرسل منها شيء لأي نظام.</p>`;
+  if (me && tab === 'map') initMap(); else if (lmap) { try { lmap.remove(); } catch (e) {} lmap = null; }
   if (me && tab === 'reports' && !openId) { const q = document.getElementById('q'); if (q && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
 }
 const h = location.hash.replace('#', '').split('/');
