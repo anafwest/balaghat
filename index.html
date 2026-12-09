@@ -124,6 +124,10 @@ img, svg { max-width: 100%; }
 .lpin.sel { background: var(--red); }
 .lpin.zero { background: #8a8587; }
 .ltip { font: 700 12px/1 -apple-system, Tahoma, sans-serif; }
+#pmap, #dmap { width: 100%; height: 300px; border-radius: 14px; z-index: 0; direction: ltr; }
+#dmap { height: 220px; margin: 8px 0 14px; }
+@media (min-width:900px){ #pmap { height: 380px; } }
+.lpin.dot { width: 18px; height: 18px; border-width: 2px; }
 </style>
 </head>
 <body>
@@ -156,6 +160,7 @@ function persist() { try { localStorage.setItem('balaghat.users.v1', JSON.string
 let users = load('balaghat.users.v1', SEED_USERS);
 let reports = load('balaghat.reports.v1', SEED_REPORTS);
 let me = null, tab = 'dash', openId = null, filter = 'all', query = '', mapDistrict = null, savedId = null;
+let fLoc = null, pmap = null, pview = null, dmap = null;
 let fDesc = '', fCat = CATEGORIES[0], fDist = DISTRICTS[0], fPri = 'متوسطة', dNote = '', uName = '', uUser = '', uRole = 'clerk', fRid = '', dupErr = null;
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function fmtDate(iso) { const d = new Date(iso); const p = n => String(n).padStart(2,'0'); return `${d.getDate()} ${MONTHS[d.getMonth()]}، ${p(d.getHours())}:${p(d.getMinutes())}`; }
@@ -199,6 +204,33 @@ function vMap() {
   <p class="caption">خريطة تفاعلية حقيقية (OpenStreetMap): كبّر وحرّك الخريطة، واضغط على رقم الحي لعرض بلاغاته. مواقع الأحياء تقريبية في هذه النسخة التجريبية، والأرقام تتحدث مع كل إدخال أو تغيير حالة.</p>
   ${mapDistrict ? `<div class="rlist">${list.length === 0 ? `<p class="caption">لا توجد بلاغات في ${mapDistrict}.</p>` : list.map(rRow).join('')}</div>` : ''}</div>`;
 }
+function nearestDistrict(ll) { let best = DISTRICTS[0], bd = 1e9; DISTRICTS.forEach(d => { const c = DISTRICT_LL[d], x = c[0] - ll[0], y = c[1] - ll[1], q = x * x + y * y; if (q < bd) { bd = q; best = d; } }); return best; }
+function setLoc(ll) { fLoc = ll; fDist = nearestDistrict(ll); if (pmap) pview = { c: pmap.getCenter(), z: Math.max(pmap.getZoom(), 15) }; render(); }
+function useMyLoc() {
+  const err = document.getElementById('locErr'); const fail = m => { if (err) { err.textContent = m; err.style.display = 'block'; } };
+  if (!navigator.geolocation) return fail('المتصفح ما يدعم تحديد الموقع، اضغط على الخريطة.');
+  navigator.geolocation.getCurrentPosition(p => { const ll = [p.coords.latitude, p.coords.longitude]; pview = { c: L.latLng(ll), z: 16 }; setLoc(ll); }, () => fail('ما قدرت أحدد موقعك. فعّل صلاحية الموقع أو اضغط على الخريطة.'), { enableHighAccuracy: true, timeout: 10000 });
+}
+function initPicker() {
+  if (pmap) { try { pmap.remove(); } catch (e) {} pmap = null; }
+  const el = document.getElementById('pmap'); if (!el) return;
+  if (!window.L) { el.innerHTML = '<p class="caption" style="padding:16px">تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت.</p>'; return; }
+  const dc = DISTRICT_LL[fDist];
+  pmap = L.map(el, { zoomSnap: 0.25 }).setView(pview ? pview.c : (fLoc || dc), pview ? pview.z : (fLoc ? 16 : 13));
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(pmap);
+  if (fLoc) L.marker(fLoc).addTo(pmap);
+  pmap.on('click', e => setLoc([e.latlng.lat, e.latlng.lng]));
+  setTimeout(() => { if (pmap) pmap.invalidateSize(); }, 150);
+}
+function initDetailMap() {
+  if (dmap) { try { dmap.remove(); } catch (e) {} dmap = null; }
+  const el = document.getElementById('dmap'); if (!el || !window.L) return;
+  const ll = [+el.dataset.lat, +el.dataset.lng];
+  dmap = L.map(el).setView(ll, 16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(dmap);
+  L.marker(ll).addTo(dmap);
+  setTimeout(() => { if (dmap) dmap.invalidateSize(); }, 150);
+}
 let lmap = null, lview = null, ltouched = false;
 function initMap() {
   if (lmap) { try { if (ltouched) lview = { c: lmap.getCenter(), z: lmap.getZoom() }; lmap.remove(); } catch (e) {} lmap = null; }
@@ -215,6 +247,10 @@ function initMap() {
       .on('click', () => { ltouched = true; pickDistrict(d); });
   });
   ['mousedown','touchstart','wheel','keydown'].forEach(ev => el.addEventListener(ev, () => { ltouched = true; }, { passive: true }));
+  reports.filter(r => r.loc && r.status !== 'closed').forEach(r => {
+    L.marker(r.loc, { icon: L.divIcon({ className: '', html: '<div class="lpin dot" style="background:#d32f2f"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), title: r.id }).addTo(lmap)
+      .bindPopup(`<b>${esc(r.title)}</b><br><bdi>${r.id}</bdi><br><a href="#" onclick="tab='reports';openId='${r.id}';render();return false">فتح البلاغ</a>`);
+  });
   const fit = () => { if (!lmap) return; lmap.invalidateSize(); if (lview) lmap.setView(lview.c, lview.z); else lmap.fitBounds(DISTRICTS.map(d => DISTRICT_LL[d]), { padding: [50, 50] }); };
   fit(); setTimeout(fit, 150);
 }
@@ -235,6 +271,7 @@ function vDetail(r) {
   return `<div class="card"><div class="lbl">بلاغ <bdi>${r.id}</bdi></div><h2>${esc(r.title)}</h2>
   <div class="kv"><span>الحالة</span><b>${pill(r.status)}</b><span>التصنيف</span><b>${esc(r.category)}</b><span>الحي</span><b>${esc(r.district)}</b><span>الأولوية</span><b>${esc(r.priority)}</b><span>أدخله</span><b>${esc(r.createdBy)} · ${fmtDate(r.createdAt)}</b></div>
   <p style="margin:8px 0 16px">${esc(r.description)}</p>
+  ${r.loc ? `<div id="dmap" data-lat="${r.loc[0]}" data-lng="${r.loc[1]}"></div><p class="caption"><a href="https://www.google.com/maps?q=${r.loc[0]},${r.loc[1]}" target="_blank" rel="noopener">فتح الموقع في تطبيق الخرائط</a></p>` : ''}
   ${can ? `<div class="field" style="margin:14px 0 4px"><label>تعديل الحالة (تقدر تقدّمها أو ترجعها لأي حالة)</label><div class="chips">${STATUS_ORDER.map(s => `<button class="${r.status === s ? 'on' : ''}" onclick="setStatus('${r.id}','${s}')">${STATUS_LABEL[s]}</button>`).join('')}</div></div>` : ''}
   <div class="field" style="margin-top:16px"><label>إضافة متابعة أو ملاحظة مع تغيير الحالة</label><input type="text" id="dnote" placeholder="اكتب الملاحظة..."></div>
   <button class="btn sec small" onclick="addNote('${r.id}')">إضافة للسجل</button>
@@ -246,6 +283,11 @@ function vNew() {
   ${savedId ? `<p class="note">انحفظ البلاغ <bdi>${savedId}</bdi> وحالته «جديد». ظهر مباشرة في المتابعة والخريطة ولوحة المؤشرات.</p>` : ''}
   <div class="field"><label>التصنيف</label><div class="chips">${CATEGORIES.map(c => `<button class="${fCat === c ? 'on' : ''}" onclick="fCat='${c}';render()">${c}</button>`).join('')}</div></div>
   <div class="field"><label>الحي</label><div class="chips">${DISTRICTS.map(d => `<button class="${fDist === d ? 'on' : ''}" onclick="fDist='${d}';render()">${d}</button>`).join('')}</div></div>
+  <div class="field"><label>الموقع بالضبط على الخريطة (اختياري)</label>
+    <div class="chips" style="margin-bottom:8px"><button onclick="useMyLoc()">📍 موقعي الحالي</button>${fLoc ? '<button onclick="fLoc=null;render()">مسح الموقع</button>' : ''}</div>
+    <div id="pmap" role="application" aria-label="اختيار موقع البلاغ"></div>
+    <p class="caption">${fLoc ? `تم تحديد الموقع: <bdi>${fLoc[0].toFixed(5)}, ${fLoc[1].toFixed(5)}</bdi>. الحي اتحدد تلقائيًا حسب أقرب حي، وتقدر تغيره.` : 'اضغط على الخريطة لتحديد مكان البلاغ بالضبط، أو استخدم موقعي الحالي. تقدر تكبّر وتحرّك الخريطة.'}</p>
+    <p class="warn" id="locErr" style="display:none"></p></div>
   <div class="field"><label>الأولوية</label><div class="chips">${['عالية', 'متوسطة', 'منخفضة'].map(p => `<button class="${fPri === p ? 'on' : ''}" onclick="fPri='${p}';render()">${p}</button>`).join('')}</div></div>
   <div class="field"><label>رقم البلاغ</label><input type="text" id="frid" dir="ltr" value="${esc(fRid)}" oninput="fRid=this.value" placeholder="${nextId()}"><p class="caption">اكتب الرقم الرسمي للبلاغ أو خله فاضي ويتولد تلقائيًا. النظام ما يسمح بتكرار رقم البلاغ.</p></div>
   <div class="field"><label>وصف البلاغ</label><textarea id="fdesc" oninput="fDesc=this.value;document.getElementById('saveBtn').disabled=this.value.trim().length<3" placeholder="مثال: حفرة قرب مدخل الحي...">${esc(fDesc)}</textarea></div>
@@ -287,8 +329,8 @@ function submitReport() {
   if (reports.some(r => normId(r.id) === id)) { dupErr = id; render(); return; }
   dupErr = null;
   const at = nowIso();
-  reports = [{ id, title: `${fCat} في ${fDist}`, category: fCat, district: fDist, description: fDesc.trim(), priority: fPri, status: 'new', createdBy: me.name, createdAt: at, history: [{ at, by: me.name, kind: 'create' }] }, ...reports];
-  fDesc = ''; fRid = ''; savedId = id; persist(); render();
+  reports = [{ id, title: `${fCat} في ${fDist}`, category: fCat, district: fDist, description: fDesc.trim(), priority: fPri, loc: fLoc, status: 'new', createdBy: me.name, createdAt: at, history: [{ at, by: me.name, kind: 'create' }] }, ...reports];
+  fDesc = ''; fRid = ''; fLoc = null; pview = null; savedId = id; persist(); render();
 }
 function toggleUser(id) { users = users.map(u => u.id === id ? { ...u, active: !u.active } : u); persist(); render(); }
 function addUser() {
@@ -312,6 +354,8 @@ function render() {
   ${me ? `<nav class="tabs">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="goTab('${t[0]}')">${t[1]}</button>`).join('')}<button class="exit" onclick="exitUser()">تبديل المستخدم</button></nav>` : ''}
   ${body}
   <p class="foot">نسخة معاينة ببيانات تجريبية فقط. التغييرات تنحفظ على هذا الجهاز، وما ينرسل منها شيء لأي نظام.</p>`;
+  if (me && tab === 'new') initPicker(); else if (pmap) { try { pmap.remove(); } catch (e) {} pmap = null; }
+  if (me && tab === 'reports' && openId) initDetailMap(); else if (dmap) { try { dmap.remove(); } catch (e) {} dmap = null; }
   if (me && tab === 'map') initMap(); else if (lmap) { try { lmap.remove(); } catch (e) {} lmap = null; }
   if (me && tab === 'reports' && !openId) { const q = document.getElementById('q'); if (q && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
 }
