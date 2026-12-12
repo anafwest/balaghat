@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e4f">
+<title>فورم البلاغات — أمانة منطقة الرياض</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root { --green:#0b6e4f; --ink:#251f21; --ink2:#585254; --line:#eae9ea; --sand:#f4f2ef; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--sand); color: var(--ink); min-height: 100vh; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+.brand { background: var(--green); color: #fff; border-radius: 14px; padding: 16px 20px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.brand b { font-size: 19px; }
+.brand span { font-size: 13px; opacity: .85; }
+.card { background: #fff; border-radius: 16px; padding: 18px; margin-top: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+h1 { font-size: 22px; margin: 18px 0 4px; }
+.field { margin-top: 14px; }
+.field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+input[type=text], textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; padding: 12px 14px; background: #fff; }
+textarea { min-height: 96px; resize: vertical; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; font: inherit; font-size: 14px; padding: 8px 16px; cursor: pointer; color: var(--ink2); }
+.chips button.on { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+.btn { display: inline-block; border: 0; border-radius: 8px; font: inherit; font-weight: 700; font-size: 15px; padding: 12px 22px; cursor: pointer; background: var(--green); color: #fff; text-align: center; text-decoration: none; width: 100%; margin-top: 16px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.caption { color: var(--ink2); font-size: 13px; line-height: 1.8; }
+.warn { background: #fdf3e3; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-top: 10px; }
+.note { background: #eaf4f0; border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+#pmap { width: 100%; height: 260px; border-radius: 14px; z-index: 0; direction: ltr; margin-top: 8px; }
+.linkbox { direction: ltr; text-align: left; word-break: break-all; background: var(--sand); border-radius: 10px; padding: 12px; font-size: 13px; margin-top: 10px; }
+.foot { color: var(--ink2); font-size: 12px; text-align: center; margin: 18px 0 10px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand"><b>أمانة منطقة الرياض</b><span>قطاع الغرب · فورم البلاغات للموظفين</span></div>
+<h1>إدخال بلاغ</h1>
+<p class="caption">عبّي البلاغ واضغط «تجهيز الرابط»، وبعدها أرسل الرابط الناتج لمدير النظام بالواتساب أو انسخه له، وهو يراجعه ويضيفه في الموقع.</p>
+<div class="card" id="formCard">
+  <div class="field"><label>اسمك (اختياري)</label><input type="text" id="fby" placeholder="اسم الموظف"></div>
+  <div class="field"><label>التصنيف</label><div class="chips" id="catChips"></div></div>
+  <div class="field"><label>الحي (اختياري)</label><div class="chips" id="distChips"></div></div>
+  <div class="field"><label>موقع البلاغ (اختياري)</label>
+    <div class="chips"><button id="gpsBtn">📍 موقعي الحالي</button><button id="clrLoc" style="display:none">مسح الموقع</button></div>
+    <div id="pmap" role="application" aria-label="تحديد موقع البلاغ"></div>
+    <p class="caption" id="locCap">اضغط على الخريطة لتحديد الموقع، أو استخدم موقعي الحالي.</p>
+  </div>
+  <div class="field"><label>وصف البلاغ</label><textarea id="fdesc" placeholder="مثال: حفرة قرب مدخل الحي..."></textarea></div>
+  <p class="warn" id="err" style="display:none"></p>
+  <button class="btn" id="goBtn">تجهيز الرابط</button>
+</div>
+<div class="card" id="doneCard" style="display:none">
+  <h2 style="font-size:18px">الرابط جاهز</h2>
+  <p class="note">انسخ الرابط وأرسله لمدير النظام، أو أرسله له بالواتساب مباشرة:</p>
+  <div class="linkbox" id="linkBox"></div>
+  <div class="chips" style="margin-top:12px"><button id="copyBtn">نسخ الرابط</button><a class="chips" id="waBtn" target="_blank" rel="noopener" style="text-decoration:none"><button>إرسال بالواتساب</button></a></div>
+  <button class="btn" id="againBtn" style="background:#e7e2da;color:var(--ink)">بلاغ آخر</button>
+</div>
+<p class="foot">هذا الفورم ما يحفظ أي بيانات عنده. البلاغ ينرسل كاملًا داخل الرابط نفسه، وما ينضاف للموقع إلا بعد مراجعة مدير النظام.</p>
+</div>
+<script>
+const CATEGORIES = ['حفر وأضرار طرق','إنارة','نفايات ونظافة','باعة جائلون','تشوه بصري','أخرى'];
+const DISTRICTS = ['العوالي','عرقة','ظهرة لبن','الدريهمية','الشميسي'];
+const SITE = 'https://anafwest.github.io/balaghat/';
+let fCat = CATEGORIES[0], fDist = null, fLoc = null, pmap = null, pmark = null;
+function chips(elId, items, cur, fn) {
+  document.getElementById(elId).innerHTML = items.map(i => `<button class="${cur === i ? 'on' : ''}" data-v="${i}">${i}</button>`).join('');
+  document.getElementById(elId).querySelectorAll('button').forEach(b => b.onclick = () => fn(b.dataset.v));
+}
+function drawChips() {
+  chips('catChips', CATEGORIES, fCat, v => { fCat = v; drawChips(); });
+  chips('distChips', DISTRICTS, fDist, v => { fDist = fDist === v ? null : v; drawChips(); });
+}
+function setLoc(ll) {
+  fLoc = ll;
+  if (pmap) { if (pmark) pmark.remove(); pmark = L.marker(ll).addTo(pmap); pmap.setView(ll, Math.max(pmap.getZoom(), 15)); }
+  document.getElementById('locCap').textContent = 'تم تحديد الموقع: ' + ll[0].toFixed(5) + ', ' + ll[1].toFixed(5);
+  document.getElementById('clrLoc').style.display = '';
+}
+function fail(m) { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; }
+document.getElementById('gpsBtn').onclick = () => {
+  if (!navigator.geolocation) return fail('المتصفح ما يدعم تحديد الموقع، اضغط على الخريطة.');
+  navigator.geolocation.getCurrentPosition(p => setLoc([p.coords.latitude, p.coords.longitude]), () => fail('ما قدرنا نحدد موقعك. فعّل صلاحية الموقع أو اضغط على الخريطة.'), { enableHighAccuracy: true, timeout: 10000 });
+};
+document.getElementById('clrLoc').onclick = () => { fLoc = null; if (pmark) { pmark.remove(); pmark = null; } document.getElementById('locCap').textContent = 'اضغط على الخريطة لتحديد الموقع، أو استخدم موقعي الحالي.'; document.getElementById('clrLoc').style.display = 'none'; };
+function b64enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+document.getElementById('goBtn').onclick = () => {
+  document.getElementById('err').style.display = 'none';
+  const d = document.getElementById('fdesc').value.trim();
+  if (d.length < 3) return fail('اكتب وصف البلاغ (٣ أحرف على الأقل).');
+  const by = document.getElementById('fby').value.trim().slice(0, 60);
+  const payload = { d: d.slice(0, 500), c: fCat, t: fDist, loc: fLoc, by };
+  const link = SITE + '#import/' + b64enc(payload);
+  document.getElementById('formCard').style.display = 'none';
+  document.getElementById('doneCard').style.display = '';
+  document.getElementById('linkBox').textContent = link;
+  document.getElementById('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent('بلاغ جديد من فورم الموظفين:\n' + link);
+  document.getElementById('copyBtn').onclick = () => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link); };
+  window.scrollTo(0, 0);
+};
+document.getElementById('againBtn').onclick = () => {
+  document.getElementById('fdesc').value = '';
+  document.getElementById('doneCard').style.display = 'none';
+  document.getElementById('formCard').style.display = '';
+  window.scrollTo(0, 0);
+};
+drawChips();
+if (window.L) {
+  pmap = L.map(document.getElementById('pmap'), { zoomSnap: 0.25 }).setView([24.62, 46.62], 11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(pmap);
+  pmap.on('click', e => setLoc([e.latlng.lat, e.latlng.lng]));
+  setTimeout(() => pmap.invalidateSize(), 150);
+} else {
+  document.getElementById('pmap').innerHTML = '<p class="caption" style="padding:16px">تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت.</p>';
+}
+</script>
+</body>
+</html>

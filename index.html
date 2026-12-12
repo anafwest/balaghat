@@ -138,9 +138,9 @@ const STATUS_LABEL = { new:'جديد', progress:'قيد المعالجة', waiti
 const STATUS_ORDER = ['new','progress','waiting','done','closed'];
 const NEXT_STATUS = { new:'progress', progress:'waiting', waiting:'done', done:'closed' };
 const CATEGORIES = ['حفر وأضرار طرق','إنارة','نفايات ونظافة','باعة جائلون','تشوه بصري','أخرى'];
-const DISTRICTS = ['العوالي','العرقية','ظهرة لبن','الدريهمية','الشميسي'];
-const DISTRICT_LL = { 'العوالي':[24.5519,46.6293], 'العرقية':[24.6000,46.6000], 'ظهرة لبن':[24.6532,46.5817], 'الدريهمية':[24.5970,46.6180], 'الشميسي':[24.6235,46.6957] };
-const DISTRICT_POS = { 'العوالي':{x:34,y:26}, 'العرقية':{x:16,y:14}, 'ظهرة لبن':{x:52,y:40}, 'الدريهمية':{x:78,y:20}, 'الشميسي':{x:80,y:52} };
+const DISTRICTS = ['العوالي','عرقة','ظهرة لبن','الدريهمية','الشميسي'];
+const DISTRICT_LL = { 'العوالي':[24.5519,46.6293], 'عرقة':[24.6841,46.5826], 'ظهرة لبن':[24.6532,46.5817], 'الدريهمية':[24.5970,46.6180], 'الشميسي':[24.6235,46.6957] };
+const DISTRICT_POS = { 'العوالي':{x:34,y:26}, 'عرقة':{x:16,y:14}, 'ظهرة لبن':{x:52,y:40}, 'الدريهمية':{x:78,y:20}, 'الشميسي':{x:80,y:52} };
 const SEED_USERS = [
   { id:'u1', name:'عبدالله نافع', username:'a.nafi', role:'admin', active:true },
   { id:'u2', name:'سارة العتيبي', username:'s.alotaibi', role:'supervisor', active:true },
@@ -150,7 +150,7 @@ const SEED_USERS = [
 const D = (day, time) => `2026-12-0${day}T${time}:00`;
 const SEED_REPORTS = [
   { id:'2026-0041', title:'حفرة في شارع الأمير محمد بن سلمان', category:'حفر وأضرار طرق', district:'العوالي', description:'حفرة عميقة قرب مدخل الحي تسبب أضرارًا للمركبات.', priority:'عالية', status:'new', createdBy:'محمد القحطاني', createdAt:D(8,'08:20'), history:[{ at:D(8,'08:20'), by:'محمد القحطاني', kind:'create' }] },
-  { id:'2026-0040', title:'إنارة معطلة في شارع الملك خالد', category:'إنارة', district:'العرقية', description:'ثلاثة أعمدة إنارة لا تعمل منذ أسبوع.', priority:'متوسطة', status:'progress', createdBy:'نورة الشمري', createdAt:D(7,'11:05'), history:[{ at:D(7,'11:05'), by:'نورة الشمري', kind:'create' }, { at:D(7,'13:40'), by:'سارة العتيبي', kind:'status', from:'new', to:'progress', note:'تم تحويل البلاغ لفريق الصيانة.' }] },
+  { id:'2026-0040', title:'إنارة معطلة في شارع الملك خالد', category:'إنارة', district:'عرقة', description:'ثلاثة أعمدة إنارة لا تعمل منذ أسبوع.', priority:'متوسطة', status:'progress', createdBy:'نورة الشمري', createdAt:D(7,'11:05'), history:[{ at:D(7,'11:05'), by:'نورة الشمري', kind:'create' }, { at:D(7,'13:40'), by:'سارة العتيبي', kind:'status', from:'new', to:'progress', note:'تم تحويل البلاغ لفريق الصيانة.' }] },
   { id:'2026-0039', title:'تراكم نفايات خلف السوق التجاري', category:'نفايات ونظافة', district:'ظهرة لبن', description:'حاويات ممتلئة ومخلفات على الأرض منذ ثلاثة أيام.', priority:'عالية', status:'waiting', createdBy:'محمد القحطاني', createdAt:D(6,'09:15'), history:[{ at:D(6,'09:15'), by:'محمد القحطاني', kind:'create' }, { at:D(6,'10:30'), by:'سارة العتيبي', kind:'status', from:'new', to:'progress' }, { at:D(7,'08:10'), by:'سارة العتيبي', kind:'status', from:'progress', to:'waiting', note:'بانتظار رد شركة النظافة المشغلة.' }] },
   { id:'2026-0038', title:'بائع متجول أمام المدرسة الابتدائية', category:'باعة جائلون', district:'الدريهمية', description:'بسطة تعيق حركة أولياء الأمور وقت الانصراف.', priority:'منخفضة', status:'done', createdBy:'نورة الشمري', createdAt:D(5,'12:45'), history:[{ at:D(5,'12:45'), by:'نورة الشمري', kind:'create' }, { at:D(5,'14:00'), by:'سارة العتيبي', kind:'status', from:'new', to:'progress' }, { at:D(6,'09:50'), by:'سارة العتيبي', kind:'status', from:'progress', to:'done', note:'تمت المعالجة ميدانيًا وإخلاء الموقع.' }] },
   { id:'2026-0037', title:'كتابات مشوهة على جدار حديقة الحي', category:'تشوه بصري', district:'الشميسي', description:'كتابات بالرش على الجدار الخارجي للحديقة.', priority:'منخفضة', status:'closed', createdBy:'محمد القحطاني', createdAt:D(3,'16:20'), history:[{ at:D(3,'16:20'), by:'محمد القحطاني', kind:'create' }, { at:D(4,'09:00'), by:'سارة العتيبي', kind:'status', from:'new', to:'progress' }, { at:D(4,'15:30'), by:'سارة العتيبي', kind:'status', from:'progress', to:'done' }, { at:D(5,'10:10'), by:'عبدالله نافع', kind:'status', from:'done', to:'closed', note:'تمت المراجعة والإغلاق.' }] },
@@ -159,7 +159,8 @@ function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); retur
 function persist() { try { localStorage.setItem('balaghat.users.v1', JSON.stringify(users)); localStorage.setItem('balaghat.reports.v1', JSON.stringify(reports)); } catch (e) {} }
 let users = load('balaghat.users.v1', SEED_USERS);
 let reports = load('balaghat.reports.v1', SEED_REPORTS);
-let me = null, tab = 'dash', openId = null, filter = 'all', query = '', mapDistrict = null, savedId = null;
+if (reports.some(r => r.district === 'العرقية')) { reports = reports.map(r => r.district === 'العرقية' ? Object.assign({}, r, { district: 'عرقة' }) : r); persist(); }
+let me = null, tab = 'dash', openId = null, filter = 'all', query = '', mapDistrict = null, savedId = null, pendingImport = null, importBad = false;
 let fLoc = null, pmap = null, pview = null, dmap = null;
 let fDesc = '', fCat = CATEGORIES[0], fDist = DISTRICTS[0], fPri = 'متوسطة', dNote = '', uName = '', uUser = '', uRole = 'clerk', fRid = '', dupErr = null;
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -168,6 +169,31 @@ function nowIso() { const d = new Date(); const p = n => String(n).padStart(2,'0
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function pill(s) { return `<span class="pill pill-${s}">${STATUS_LABEL[s]}</span>`; }
 function nextId() { const m = reports.reduce((a, r) => Math.max(a, parseInt(r.id.split('-')[1], 10) || 0), 0); return `2026-${String(m + 1).padStart(4, '0')}`; }
+function b64dec(s) { return decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))); }
+function parseImport(s) {
+  try {
+    const o = JSON.parse(b64dec(s));
+    if (!o || typeof o.d !== 'string' || o.d.trim().length < 3) return null;
+    const loc = (Array.isArray(o.loc) && o.loc.length === 2 && o.loc.every(n => typeof n === 'number' && isFinite(n))) ? [o.loc[0], o.loc[1]] : null;
+    return { d: o.d.trim().slice(0, 500), c: CATEGORIES.includes(o.c) ? o.c : 'أخرى', t: DISTRICTS.includes(o.t) ? o.t : null, loc, by: typeof o.by === 'string' ? o.by.trim().slice(0, 60) : '' };
+  } catch (e) { return null; }
+}
+function vImport() {
+  const p = pendingImport;
+  return `<div class="card"><div class="lbl">بلاغ وارد من فورم الموظفين</div><h2>مراجعة البلاغ قبل إضافته</h2>
+  <div class="kv"><span>الوصف</span><b>${esc(p.d)}</b><span>التصنيف</span><b>${esc(p.c)}</b><span>الحي</span><b>${p.t ? esc(p.t) : 'يتحدد تلقائيًا حسب الموقع'}</b>${p.loc ? `<span>الموقع</span><b><bdi>${p.loc[0].toFixed(5)}, ${p.loc[1].toFixed(5)}</bdi></b>` : ''}${p.by ? `<span>أرسله</span><b>${esc(p.by)}</b>` : ''}</div>
+  <p class="caption">بياخذ رقمًا تلقائيًا (${nextId()}) وحالته «جديد»، وينحفظ في سجل البلاغات على هذا الجهاز.</p>
+  <div class="chips" style="margin-top:12px"><button class="btn small" onclick="confirmImport()">إضافة البلاغ</button><button onclick="cancelImport()">تجاهل</button></div></div>`;
+}
+function confirmImport() {
+  const p = pendingImport; if (!p || !me) return;
+  const id = nextId(); const at = nowIso(); const by = p.by || 'فورم الموظفين';
+  const dist = p.t || (p.loc ? nearestDistrict(p.loc) : DISTRICTS[0]);
+  reports = [{ id, title: `${p.c} في ${dist}`, category: p.c, district: dist, description: p.d, priority: 'متوسطة', loc: p.loc, status: 'new', createdBy: by, createdAt: at, history: [{ at, by, kind: 'create' }] }, ...reports];
+  pendingImport = null; persist(); savedId = null; openId = id; tab = 'reports'; render();
+}
+function cancelImport() { pendingImport = null; importBad = false; render(); }
+function copyIntake() { const u = 'https://anafwest.github.io/balaghat/intake.html'; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u); }
 function vLogin() {
   return `<div class="card"><div class="lbl">تسجيل الدخول</div><h2>اختر حسابًا تجريبيًا</h2>
   <p class="caption">نسخة المعاينة ما فيها كلمات مرور. كل حساب يدخلك بصلاحيات دوره عشان تجرب الفرق بين الأدوار.</p>
@@ -206,6 +232,14 @@ function vMap() {
 }
 function nearestDistrict(ll) { let best = DISTRICTS[0], bd = 1e9; DISTRICTS.forEach(d => { const c = DISTRICT_LL[d], x = c[0] - ll[0], y = c[1] - ll[1], q = x * x + y * y; if (q < bd) { bd = q; best = d; } }); return best; }
 function setLoc(ll) { fLoc = ll; fDist = nearestDistrict(ll); if (pmap) pview = { c: pmap.getCenter(), z: Math.max(pmap.getZoom(), 15) }; render(); }
+function setCoordsFromInputs() {
+  const err = document.getElementById('locErr'); const fail = m => { if (err) { err.textContent = m; err.style.display = 'block'; } };
+  const la = parseFloat(((document.getElementById('flat') || {}).value || '').replace(',', '.'));
+  const ln = parseFloat(((document.getElementById('flng') || {}).value || '').replace(',', '.'));
+  if (!isFinite(la) || !isFinite(ln)) return fail('أدخل خط العرض وخط الطول بأرقام، مثل: 24.6841 و 46.5826');
+  if (la < 12 || la > 33 || ln < 34 || ln > 56) return fail('الإحداثيات خارج نطاق السعودية تقريبًا، تأكد منها.');
+  setLoc([la, ln]);
+}
 function useMyLoc() {
   const err = document.getElementById('locErr'); const fail = m => { if (err) { err.textContent = m; err.style.display = 'block'; } };
   if (!navigator.geolocation) return fail('المتصفح ما يدعم تحديد الموقع، اضغط على الخريطة.');
@@ -287,9 +321,10 @@ function vNew() {
     <div class="chips" style="margin-bottom:8px"><button onclick="useMyLoc()">📍 موقعي الحالي</button>${fLoc ? '<button onclick="fLoc=null;render()">مسح الموقع</button>' : ''}</div>
     <div id="pmap" role="application" aria-label="اختيار موقع البلاغ"></div>
     <p class="caption">${fLoc ? `تم تحديد الموقع: <bdi>${fLoc[0].toFixed(5)}, ${fLoc[1].toFixed(5)}</bdi>. الحي اتحدد تلقائيًا حسب أقرب حي، وتقدر تغيره.` : 'اضغط على الخريطة لتحديد مكان البلاغ بالضبط، أو استخدم موقعي الحالي. تقدر تكبّر وتحرّك الخريطة.'}</p>
+    <div class="chips" style="align-items:center"><span class="caption" style="margin:0">أو أدخل الإحداثيات:</span><input type="text" id="flat" dir="ltr" inputmode="decimal" placeholder="خط العرض 24.68" value="${fLoc ? fLoc[0].toFixed(5) : ''}" style="width:130px"><input type="text" id="flng" dir="ltr" inputmode="decimal" placeholder="خط الطول 46.58" value="${fLoc ? fLoc[1].toFixed(5) : ''}" style="width:130px"><button onclick="setCoordsFromInputs()">تثبيت الإحداثيات</button></div>
     <p class="warn" id="locErr" style="display:none"></p></div>
   <div class="field"><label>الأولوية</label><div class="chips">${['عالية', 'متوسطة', 'منخفضة'].map(p => `<button class="${fPri === p ? 'on' : ''}" onclick="fPri='${p}';render()">${p}</button>`).join('')}</div></div>
-  <div class="field"><label>رقم البلاغ</label><input type="text" id="frid" dir="ltr" value="${esc(fRid)}" oninput="fRid=this.value" placeholder="${nextId()}"><p class="caption">اكتب الرقم الرسمي للبلاغ أو خله فاضي ويتولد تلقائيًا. النظام ما يسمح بتكرار رقم البلاغ.</p></div>
+  <div class="field"><label>رقم البلاغ</label><input type="text" id="frid" dir="ltr" value="${esc(fRid || nextId())}" oninput="fRid=this.value"><p class="caption">الرقم يتولد تلقائيًا وهو جاهز في الخانة، ما تحتاج تكتب شي إلا لو عندك رقم رسمي تبي تستخدمه. النظام ما يسمح بتكرار رقم البلاغ.</p></div>
   <div class="field"><label>وصف البلاغ</label><textarea id="fdesc" oninput="fDesc=this.value;document.getElementById('saveBtn').disabled=this.value.trim().length<3" placeholder="مثال: حفرة قرب مدخل الحي...">${esc(fDesc)}</textarea></div>
   ${dupErr ? `<p class="warn">رقم البلاغ <bdi>${esc(dupErr)}</bdi> مسجل مسبقًا، والنظام ما يسمح بتكراره. غيّر الرقم أو خله فاضي ويتولد تلقائيًا.</p>` : ''}
   <button class="btn" id="saveBtn" ${fDesc.trim().length < 3 ? 'disabled' : ''} onclick="submitReport()">حفظ البلاغ</button>
@@ -303,7 +338,11 @@ function vUsers() {
   <div class="field" style="margin-top:16px"><label>اسم المستخدم الجديد</label><input type="text" id="uname"></div>
   <div class="field"><label>اسم الدخول (بالإنجليزية)</label><input type="text" id="uuser" dir="ltr"></div>
   <div class="field"><label>الدور</label><div class="chips">${['admin', 'supervisor', 'clerk'].map(r => `<button class="${uRole === r ? 'on' : ''}" onclick="uRole='${r}';render()">${ROLE_LABEL[r]}</button>`).join('')}</div></div>
-  <button class="btn" onclick="addUser()">إضافة المستخدم</button></div>`;
+  <button class="btn" onclick="addUser()">إضافة المستخدم</button></div>
+  <div class="card" style="margin-top:14px"><div class="lbl">فورم الموظفين</div><h2>إدخال بلاغ من خارج الموقع</h2>
+  <p class="caption">أرسل رابط الفورم لأي موظف: يعبّي البلاغ من جواله بدون دخول للموقع، ويضغط «تجهيز الرابط»، ويرسل لك الرابط الناتج. أول ما تفتحه يعرض لك الموقع البلاغ للمراجعة ويضيفه برقم تلقائي.</p>
+  <div class="chips"><button onclick="copyIntake()">نسخ رابط الفورم</button></div>
+  <p class="caption" dir="ltr" style="text-align:left;margin-top:6px">https://anafwest.github.io/balaghat/intake.html</p></div>`;
 }
 function enterUser(id) { me = users.find(u => u.id === id) || null; tab = 'dash'; render(); }
 function exitUser() { me = null; render(); }
@@ -344,9 +383,11 @@ function render() {
   const open = reports.filter(r => r.status !== 'closed').length;
   const tabs = [['dash', 'لوحة المؤشرات'], ['map', 'الخريطة'], ['reports', `البلاغات (${open})`], ['new', 'بلاغ جديد'], ['users', 'المستخدمون']];
   let body;
-  if (!me) body = vLogin();
+  if (!me) body = (pendingImport ? `<div class="card"><p class="note">وصلك بلاغ من فورم الموظفين. سجّل دخولك وتحتاج بس تراجعه وتضيفه.</p></div>` : '') + vLogin();
+  else if (pendingImport) body = vImport();
   else if (tab === 'reports' && openId) { const r = reports.find(x => x.id === openId); body = r ? vDetail(r) : vReports(); }
   else body = tab === 'dash' ? vDash() : tab === 'map' ? vMap() : tab === 'reports' ? vReports() : tab === 'new' ? vNew() : vUsers();
+  if (importBad) body = '<p class="warn">رابط فورم الموظفين غير صالح أو ناقص. اطلب من الموظف ينسخ الرابط كاملًا ويرسله من جديد.</p>' + body;
   document.getElementById('app').innerHTML = `
   <div class="brand"><b>أمانة منطقة الرياض</b><span>قطاع الغرب · إدارة البلاغات</span></div>
   <div class="head"><h1>نظام البلاغات</h1>${me ? `<div class="who">${esc(me.name)} · ${ROLE_LABEL[me.role]}</div>` : '<div class="who">نسخة معاينة تجريبية</div>'}
@@ -360,9 +401,12 @@ function render() {
   if (me && tab === 'reports' && !openId) { const q = document.getElementById('q'); if (q && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
 }
 const h = location.hash.replace('#', '').split('/');
-if (h[0] && users.some(u => u.id === h[0] && u.active)) { me = users.find(u => u.id === h[0]); }
-if (h[1] && ['dash', 'map', 'reports', 'new', 'users'].includes(h[1])) tab = h[1];
-if (h[2]) openId = h[2];
+if (h[0] === 'import') { const p = parseImport(h.slice(1).join('/')); if (p) pendingImport = p; else importBad = true; }
+else {
+  if (h[0] && users.some(u => u.id === h[0] && u.active)) { me = users.find(u => u.id === h[0]); }
+  if (h[1] && ['dash', 'map', 'reports', 'new', 'users'].includes(h[1])) tab = h[1];
+  if (h[2]) openId = h[2];
+}
 render();
 </script>
 </body>
