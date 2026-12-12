@@ -138,9 +138,14 @@ const STATUS_LABEL = { new:'جديد', progress:'قيد المعالجة', waiti
 const STATUS_ORDER = ['new','progress','waiting','done','closed'];
 const NEXT_STATUS = { new:'progress', progress:'waiting', waiting:'done', done:'closed' };
 const CATEGORIES = ['حفر وأضرار طرق','إنارة','نفايات ونظافة','باعة جائلون','تشوه بصري','أخرى'];
-const DISTRICTS = ['العوالي','عرقة','ظهرة لبن','الدريهمية','الشميسي'];
-const DISTRICT_LL = { 'العوالي':[24.5519,46.6293], 'عرقة':[24.6841,46.5826], 'ظهرة لبن':[24.6532,46.5817], 'الدريهمية':[24.5970,46.6180], 'الشميسي':[24.6235,46.6957] };
-const DISTRICT_POS = { 'العوالي':{x:34,y:26}, 'عرقة':{x:16,y:14}, 'ظهرة لبن':{x:52,y:40}, 'الدريهمية':{x:78,y:20}, 'الشميسي':{x:80,y:52} };
+const DISTRICTS = ['عرقة','الخزامى','السفارات','المهدية','ظهرة لبن','طويق','العريجاء الغربية','العريجاء','العريجاء الوسطى','الدريهمية','البديعة','ظهرة البديعة','الزهرة','السويدي الغربي','السويدي','شبرا','سلطانة','العوالي','الشميسي'];
+const DISTRICT_LL = {
+  'عرقة':[24.6841,46.5826], 'الخزامى':[24.7179,46.5906], 'السفارات':[24.6771,46.6251], 'المهدية':[24.6476,46.5028], 'ظهرة لبن':[24.6329,46.5531],
+  'طويق':[24.5830,46.5460], 'العريجاء الغربية':[24.6000,46.5900], 'العريجاء':[24.6090,46.6210], 'العريجاء الوسطى':[24.6022,46.6281], 'الدريهمية':[24.5970,46.6180],
+  'البديعة':[24.5880,46.6440], 'ظهرة البديعة':[24.6067,46.6539], 'الزهرة':[24.6060,46.6620], 'السويدي الغربي':[24.5830,46.6350], 'السويدي':[24.5857,46.6598],
+  'شبرا':[24.5749,46.6671], 'سلطانة':[24.5680,46.6760],
+  'العوالي':[24.5604,46.5866], 'الشميسي':[24.6235,46.6957]
+};
 const SEED_USERS = [
   { id:'u1', name:'عبدالله نافع', username:'a.nafi', role:'admin', active:true },
   { id:'u2', name:'سارة العتيبي', username:'s.alotaibi', role:'supervisor', active:true },
@@ -160,7 +165,7 @@ function persist() { try { localStorage.setItem('balaghat.users.v1', JSON.string
 let users = load('balaghat.users.v1', SEED_USERS);
 let reports = load('balaghat.reports.v1', SEED_REPORTS);
 if (reports.some(r => r.district === 'العرقية')) { reports = reports.map(r => r.district === 'العرقية' ? Object.assign({}, r, { district: 'عرقة' }) : r); persist(); }
-let me = null, tab = 'dash', openId = null, filter = 'all', query = '', mapDistrict = null, savedId = null, pendingImport = null, importBad = false;
+let me = null, tab = 'dash', openId = null, filter = 'all', query = '', mapDistrict = null, savedId = null, pendingImport = null, importBad = false, importErr = null;
 let fLoc = null, pmap = null, pview = null, dmap = null;
 let fDesc = '', fCat = CATEGORIES[0], fDist = DISTRICTS[0], fPri = 'متوسطة', dNote = '', uName = '', uUser = '', uRole = 'clerk', fRid = '', dupErr = null;
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -175,24 +180,28 @@ function parseImport(s) {
     const o = JSON.parse(b64dec(s));
     if (!o || typeof o.d !== 'string' || o.d.trim().length < 3) return null;
     const loc = (Array.isArray(o.loc) && o.loc.length === 2 && o.loc.every(n => typeof n === 'number' && isFinite(n))) ? [o.loc[0], o.loc[1]] : null;
-    return { d: o.d.trim().slice(0, 500), c: CATEGORIES.includes(o.c) ? o.c : 'أخرى', t: DISTRICTS.includes(o.t) ? o.t : null, loc, by: typeof o.by === 'string' ? o.by.trim().slice(0, 60) : '' };
+    const rid = typeof o.rid === 'string' && normId(o.rid.trim()) ? normId(o.rid.trim()).slice(0, 30) : null;
+    return { rid, d: o.d.trim().slice(0, 500), c: CATEGORIES.includes(o.c) ? o.c : 'أخرى', t: DISTRICTS.includes(o.t) ? o.t : null, loc, by: typeof o.by === 'string' ? o.by.trim().slice(0, 60) : '', u: typeof o.u === 'string' ? o.u.trim().slice(0, 30) : '' };
   } catch (e) { return null; }
 }
 function vImport() {
   const p = pendingImport;
   return `<div class="card"><div class="lbl">بلاغ وارد من فورم الموظفين</div><h2>مراجعة البلاغ قبل إضافته</h2>
-  <div class="kv"><span>الوصف</span><b>${esc(p.d)}</b><span>التصنيف</span><b>${esc(p.c)}</b><span>الحي</span><b>${p.t ? esc(p.t) : 'يتحدد تلقائيًا حسب الموقع'}</b>${p.loc ? `<span>الموقع</span><b><bdi>${p.loc[0].toFixed(5)}, ${p.loc[1].toFixed(5)}</bdi></b>` : ''}${p.by ? `<span>أرسله</span><b>${esc(p.by)}</b>` : ''}</div>
-  <p class="caption">بياخذ رقمًا تلقائيًا (${nextId()}) وحالته «جديد»، وينحفظ في سجل البلاغات على هذا الجهاز.</p>
+  <div class="kv"><span>رقم البلاغ الرسمي</span><b><bdi>${p.rid ? esc(p.rid) : 'غير مذكور — بياخذ رقمًا تلقائيًا (' + nextId() + ')'}</bdi></b><span>الوصف</span><b>${esc(p.d)}</b><span>التصنيف</span><b>${esc(p.c)}</b><span>الحي</span><b>${p.t ? esc(p.t) : 'يتحدد تلقائيًا حسب الموقع'}</b>${p.loc ? `<span>الموقع</span><b><bdi>${p.loc[0].toFixed(5)}, ${p.loc[1].toFixed(5)}</bdi></b>` : ''}${p.by ? `<span>أرسله</span><b>${esc(p.by)}${p.u ? ' <span class="um">(' + esc(p.u) + '@)</span>' : ''}</b>` : ''}</div>
+  <p class="caption">حالته بتكون «جديد» وينحفظ في سجل البلاغات على هذا الجهاز باسم الموظف المرسل.</p>
+  ${importErr ? `<p class="warn">${esc(importErr)}</p>` : ''}
   <div class="chips" style="margin-top:12px"><button class="btn small" onclick="confirmImport()">إضافة البلاغ</button><button onclick="cancelImport()">تجاهل</button></div></div>`;
 }
 function confirmImport() {
   const p = pendingImport; if (!p || !me) return;
-  const id = nextId(); const at = nowIso(); const by = p.by || 'فورم الموظفين';
+  const id = p.rid || nextId();
+  if (reports.some(r => normId(r.id) === normId(id))) { importErr = `رقم البلاغ ${id} مسجل مسبقًا في النظام، وما ينقبل مكرر. تأكد من الرقم مع الموظف أو تجاهل البلاغ.`; render(); return; }
+  const at = nowIso(); const by = p.by || 'فورم الموظفين';
   const dist = p.t || (p.loc ? nearestDistrict(p.loc) : DISTRICTS[0]);
   reports = [{ id, title: `${p.c} في ${dist}`, category: p.c, district: dist, description: p.d, priority: 'متوسطة', loc: p.loc, status: 'new', createdBy: by, createdAt: at, history: [{ at, by, kind: 'create' }] }, ...reports];
-  pendingImport = null; persist(); savedId = null; openId = id; tab = 'reports'; render();
+  pendingImport = null; importErr = null; persist(); savedId = null; openId = id; tab = 'reports'; render();
 }
-function cancelImport() { pendingImport = null; importBad = false; render(); }
+function cancelImport() { pendingImport = null; importBad = false; importErr = null; render(); }
 function copyIntake() { const u = 'https://anafwest.github.io/balaghat/intake.html'; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u); }
 function vLogin() {
   return `<div class="card"><div class="lbl">تسجيل الدخول</div><h2>اختر حسابًا تجريبيًا</h2>
@@ -333,7 +342,7 @@ function vNew() {
 function vUsers() {
   if (me.role !== 'admin') return `<div class="card"><h2>إدارة المستخدمين</h2><p class="warn">إدارة المستخدمين متاحة لدور «مدير النظام» فقط. سجل خروجك وجرب الدخول بالحساب الإداري.</p></div>`;
   return `<div class="card"><div class="lbl">المستخدمون</div><h2>${users.length} مستخدمين</h2>
-  <div class="users">${users.map(u => `<div class="urow"><div><b>${esc(u.name)}${u.id === me.id ? ' <span class="um">(أنت)</span>' : ''}</b><div class="um">${esc(u.username)}@ · ${ROLE_LABEL[u.role]}</div></div>
+  <div class="users">${users.map(u => `<div class="urow"><div><b>${esc(u.name)}${u.id === me.id ? ' <span class="um">(أنت)</span>' : ''}</b><div class="um">${esc(u.username)}@ · ${ROLE_LABEL[u.role]} · ${reports.filter(r => r.createdBy === u.name).length} بلاغ</div></div>
   ${u.id !== me.id ? `<button class="btn ghost small" onclick="toggleUser('${u.id}')">${u.active ? 'إيقاف' : 'تفعيل'}</button>` : '<span class="pill pill-done">نشط</span>'}</div>`).join('')}</div>
   <div class="field" style="margin-top:16px"><label>اسم المستخدم الجديد</label><input type="text" id="uname"></div>
   <div class="field"><label>اسم الدخول (بالإنجليزية)</label><input type="text" id="uuser" dir="ltr"></div>

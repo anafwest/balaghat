@@ -25,47 +25,64 @@ textarea { min-height: 96px; resize: vertical; }
 .chips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; font: inherit; font-size: 14px; padding: 8px 16px; cursor: pointer; color: var(--ink2); }
 .chips button.on { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
 .btn { display: inline-block; border: 0; border-radius: 8px; font: inherit; font-weight: 700; font-size: 15px; padding: 12px 22px; cursor: pointer; background: var(--green); color: #fff; text-align: center; text-decoration: none; width: 100%; margin-top: 16px; }
-.btn:disabled { opacity: .45; cursor: default; }
 .caption { color: var(--ink2); font-size: 13px; line-height: 1.8; }
 .warn { background: #fdf3e3; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-top: 10px; }
 .note { background: #eaf4f0; border-radius: 10px; padding: 10px 14px; font-size: 14px; }
 #pmap { width: 100%; height: 260px; border-radius: 14px; z-index: 0; direction: ltr; margin-top: 8px; }
 .linkbox { direction: ltr; text-align: left; word-break: break-all; background: var(--sand); border-radius: 10px; padding: 12px; font-size: 13px; margin-top: 10px; }
 .foot { color: var(--ink2); font-size: 12px; text-align: center; margin: 18px 0 10px; line-height: 1.8; }
+.who { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.who b { color: var(--green); }
+.who button { border: 0; background: none; color: var(--ink2); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.coordrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.coordrow input { width: 130px !important; }
+.coordrow button { border: 1px solid var(--line); background: #fff; border-radius: 999px; font: inherit; font-size: 14px; padding: 8px 16px; cursor: pointer; color: var(--ink2); }
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="brand"><b>أمانة منطقة الرياض</b><span>قطاع الغرب · فورم البلاغات للموظفين</span></div>
 <h1>إدخال بلاغ</h1>
-<p class="caption">عبّي البلاغ واضغط «تجهيز الرابط»، وبعدها أرسل الرابط الناتج لمدير النظام بالواتساب أو انسخه له، وهو يراجعه ويضيفه في الموقع.</p>
-<div class="card" id="formCard">
-  <div class="field"><label>اسمك (اختياري)</label><input type="text" id="fby" placeholder="اسم الموظف"></div>
+
+<div class="card" id="loginCard">
+  <div class="field" style="margin-top:0"><label>اسم الدخول</label><input type="text" id="fuser" dir="ltr" placeholder="مثال: s.alotaibi" autocomplete="username"></div>
+  <p class="caption">سجّل دخولك باسم الدخول اللي استلمته من مدير النظام. كل بلاغ ترسله ينحسب باسمك.</p>
+  <p class="warn" id="loginErr" style="display:none"></p>
+  <button class="btn" id="loginBtn">دخول</button>
+</div>
+
+<div class="card" id="formCard" style="display:none">
+  <p class="who"><b id="whoName"></b><button id="logoutBtn">تبديل المستخدم</button></p>
+  <div class="field"><label>رقم البلاغ الرسمي (إلزامي)</label><input type="text" id="frid" dir="ltr" placeholder="رقم البلاغ في القطاع"><p class="caption">اكتب رقم البلاغ الرسمي كما وردك من القطاع. النظام ما يسمح بتكرار الرقم.</p></div>
+  <div class="field"><label>وصف البلاغ</label><textarea id="fdesc" placeholder="مثال: حفرة قرب مدخل الحي..."></textarea></div>
   <div class="field"><label>التصنيف</label><div class="chips" id="catChips"></div></div>
   <div class="field"><label>الحي (اختياري)</label><div class="chips" id="distChips"></div></div>
   <div class="field"><label>موقع البلاغ (اختياري)</label>
     <div class="chips"><button id="gpsBtn">📍 موقعي الحالي</button><button id="clrLoc" style="display:none">مسح الموقع</button></div>
     <div id="pmap" role="application" aria-label="تحديد موقع البلاغ"></div>
-    <p class="caption" id="locCap">اضغط على الخريطة لتحديد الموقع، أو استخدم موقعي الحالي.</p>
+    <p class="caption" id="locCap">اضغط على الخريطة لتحديد الموقع، أو استخدم موقعي الحالي، أو أدخل الإحداثيات:</p>
+    <div class="coordrow"><input type="text" id="flat" dir="ltr" inputmode="decimal" placeholder="خط العرض 24.68"><input type="text" id="flng" dir="ltr" inputmode="decimal" placeholder="خط الطول 46.58"><button id="coordBtn">تثبيت الإحداثيات</button></div>
   </div>
-  <div class="field"><label>وصف البلاغ</label><textarea id="fdesc" placeholder="مثال: حفرة قرب مدخل الحي..."></textarea></div>
   <p class="warn" id="err" style="display:none"></p>
   <button class="btn" id="goBtn">تجهيز الرابط</button>
+  <p class="caption" style="margin-top:10px">اضغط «تجهيز الرابط» وبعدها أرسل الرابط الناتج لمدير النظام بالواتساب أو انسخه له، وهو يراجعه ويضيفه في الموقع.</p>
 </div>
+
 <div class="card" id="doneCard" style="display:none">
   <h2 style="font-size:18px">الرابط جاهز</h2>
   <p class="note">انسخ الرابط وأرسله لمدير النظام، أو أرسله له بالواتساب مباشرة:</p>
   <div class="linkbox" id="linkBox"></div>
-  <div class="chips" style="margin-top:12px"><button id="copyBtn">نسخ الرابط</button><a class="chips" id="waBtn" target="_blank" rel="noopener" style="text-decoration:none"><button>إرسال بالواتساب</button></a></div>
+  <div class="chips" style="margin-top:12px"><button id="copyBtn">نسخ الرابط</button><a id="waBtn" target="_blank" rel="noopener" style="text-decoration:none"><button>إرسال بالواتساب</button></a></div>
   <button class="btn" id="againBtn" style="background:#e7e2da;color:var(--ink)">بلاغ آخر</button>
 </div>
 <p class="foot">هذا الفورم ما يحفظ أي بيانات عنده. البلاغ ينرسل كاملًا داخل الرابط نفسه، وما ينضاف للموقع إلا بعد مراجعة مدير النظام.</p>
 </div>
 <script>
 const CATEGORIES = ['حفر وأضرار طرق','إنارة','نفايات ونظافة','باعة جائلون','تشوه بصري','أخرى'];
-const DISTRICTS = ['العوالي','عرقة','ظهرة لبن','الدريهمية','الشميسي'];
+const DISTRICTS = ['عرقة','الخزامى','السفارات','المهدية','ظهرة لبن','طويق','العريجاء الغربية','العريجاء','العريجاء الوسطى','الدريهمية','البديعة','ظهرة البديعة','الزهرة','السويدي الغربي','السويدي','شبرا','سلطانة','العوالي','الشميسي'];
+const STAFF = { 'a.nafi':'عبدالله نافع', 's.alotaibi':'سارة العتيبي', 'm.qahtani':'محمد القحطاني' };
 const SITE = 'https://anafwest.github.io/balaghat/';
-let fCat = CATEGORIES[0], fDist = null, fLoc = null, pmap = null, pmark = null;
+let fCat = CATEGORIES[0], fDist = null, fLoc = null, pmap = null, pmark = null, staffUser = '', staffName = '';
 function chips(elId, items, cur, fn) {
   document.getElementById(elId).innerHTML = items.map(i => `<button class="${cur === i ? 'on' : ''}" data-v="${i}">${i}</button>`).join('');
   document.getElementById(elId).querySelectorAll('button').forEach(b => b.onclick = () => fn(b.dataset.v));
@@ -78,38 +95,72 @@ function setLoc(ll) {
   fLoc = ll;
   if (pmap) { if (pmark) pmark.remove(); pmark = L.marker(ll).addTo(pmap); pmap.setView(ll, Math.max(pmap.getZoom(), 15)); }
   document.getElementById('locCap').textContent = 'تم تحديد الموقع: ' + ll[0].toFixed(5) + ', ' + ll[1].toFixed(5);
+  document.getElementById('flat').value = ll[0].toFixed(5);
+  document.getElementById('flng').value = ll[1].toFixed(5);
   document.getElementById('clrLoc').style.display = '';
 }
-function fail(m) { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; }
+function fail(m) { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; e.scrollIntoView({ block: 'center' }); }
 document.getElementById('gpsBtn').onclick = () => {
   if (!navigator.geolocation) return fail('المتصفح ما يدعم تحديد الموقع، اضغط على الخريطة.');
   navigator.geolocation.getCurrentPosition(p => setLoc([p.coords.latitude, p.coords.longitude]), () => fail('ما قدرنا نحدد موقعك. فعّل صلاحية الموقع أو اضغط على الخريطة.'), { enableHighAccuracy: true, timeout: 10000 });
 };
-document.getElementById('clrLoc').onclick = () => { fLoc = null; if (pmark) { pmark.remove(); pmark = null; } document.getElementById('locCap').textContent = 'اضغط على الخريطة لتحديد الموقع، أو استخدم موقعي الحالي.'; document.getElementById('clrLoc').style.display = 'none'; };
+document.getElementById('clrLoc').onclick = () => { fLoc = null; if (pmark) { pmark.remove(); pmark = null; } document.getElementById('flat').value = ''; document.getElementById('flng').value = ''; document.getElementById('locCap').textContent = 'اضغط على الخريطة لتحديد الموقع، أو استخدم موقعي الحالي، أو أدخل الإحداثيات:'; document.getElementById('clrLoc').style.display = 'none'; };
+document.getElementById('coordBtn').onclick = () => {
+  document.getElementById('err').style.display = 'none';
+  const la = parseFloat((document.getElementById('flat').value || '').replace(',', '.'));
+  const ln = parseFloat((document.getElementById('flng').value || '').replace(',', '.'));
+  if (!isFinite(la) || !isFinite(ln)) return fail('أدخل خط العرض وخط الطول بأرقام، مثل: 24.6841 و 46.5826');
+  if (la < 12 || la > 33 || ln < 34 || ln > 56) return fail('الإحداثيات خارج نطاق السعودية تقريبًا، تأكد منها.');
+  setLoc([la, ln]);
+};
+function enterStaff(u) {
+  staffUser = u; staffName = STAFF[u];
+  try { localStorage.setItem('balaghat.intake.user', u); } catch (e) {}
+  document.getElementById('whoName').textContent = staffName + ' (' + u + '@)';
+  document.getElementById('loginCard').style.display = 'none';
+  document.getElementById('formCard').style.display = '';
+  setTimeout(() => { if (pmap) pmap.invalidateSize(); }, 150);
+  window.scrollTo(0, 0);
+}
+document.getElementById('loginBtn').onclick = () => {
+  const u = (document.getElementById('fuser').value || '').trim().toLowerCase();
+  const e = document.getElementById('loginErr');
+  if (!STAFF[u]) { e.textContent = 'اسم الدخول غير معروف. تأكد منه أو راجع مدير النظام.'; e.style.display = 'block'; return; }
+  e.style.display = 'none'; enterStaff(u);
+};
+document.getElementById('logoutBtn').onclick = () => {
+  try { localStorage.removeItem('balaghat.intake.user'); } catch (e) {}
+  staffUser = ''; staffName = '';
+  document.getElementById('formCard').style.display = 'none';
+  document.getElementById('loginCard').style.display = '';
+  window.scrollTo(0, 0);
+};
 function b64enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 document.getElementById('goBtn').onclick = () => {
   document.getElementById('err').style.display = 'none';
+  const rid = (document.getElementById('frid').value || '').trim();
+  if (!rid) return fail('اكتب رقم البلاغ الرسمي، الحقل إلزامي.');
   const d = document.getElementById('fdesc').value.trim();
   if (d.length < 3) return fail('اكتب وصف البلاغ (٣ أحرف على الأقل).');
-  const by = document.getElementById('fby').value.trim().slice(0, 60);
-  const payload = { d: d.slice(0, 500), c: fCat, t: fDist, loc: fLoc, by };
+  const payload = { rid: rid.slice(0, 30), d: d.slice(0, 500), c: fCat, t: fDist, loc: fLoc, u: staffUser, by: staffName };
   const link = SITE + '#import/' + b64enc(payload);
   document.getElementById('formCard').style.display = 'none';
   document.getElementById('doneCard').style.display = '';
   document.getElementById('linkBox').textContent = link;
-  document.getElementById('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent('بلاغ جديد من فورم الموظفين:\n' + link);
+  document.getElementById('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent('بلاغ رقم ' + rid + ' من فورم الموظفين:\n' + link);
   document.getElementById('copyBtn').onclick = () => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link); };
   window.scrollTo(0, 0);
 };
 document.getElementById('againBtn').onclick = () => {
-  document.getElementById('fdesc').value = '';
+  document.getElementById('frid').value = ''; document.getElementById('fdesc').value = '';
   document.getElementById('doneCard').style.display = 'none';
   document.getElementById('formCard').style.display = '';
   window.scrollTo(0, 0);
 };
 drawChips();
+try { const saved = localStorage.getItem('balaghat.intake.user'); if (saved && STAFF[saved]) enterStaff(saved); } catch (e) {}
 if (window.L) {
-  pmap = L.map(document.getElementById('pmap'), { zoomSnap: 0.25 }).setView([24.62, 46.62], 11);
+  pmap = L.map(document.getElementById('pmap'), { zoomSnap: 0.25 }).setView([24.62, 46.60], 11);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(pmap);
   pmap.on('click', e => setLoc([e.latlng.lat, e.latlng.lng]));
   setTimeout(() => pmap.invalidateSize(), 150);
